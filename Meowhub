@@ -2547,31 +2547,36 @@ end
 raw = raw or memoryFallbackConfig
 if not raw then
 cfgStatusLbl.Text = "No Config Found"
-cfgStatusLbl.TextColor3 = MH.NEON.Crimson
-return
+		cfgStatusLbl.TextColor3 = MH.NEON.Crimson
+		return
+	end
+	local okDec, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
+	if okDec and type(decoded) == "table" then
+		for key, val in pairs(decoded) do
+			local setter = MH.configSetters[key]
+			if setter then setter(val) end
+		end
+		cfgStatusLbl.Text = "Config Loaded!"
+		cfgStatusLbl.TextColor3 = MH.NEON.Pink
+	end
 end
-local okDec, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
-if okDec and type(decoded) == "table" then
-for key, val in pairs(decoded) do
-if MH.configSetters[key] then MH.configSetterskey end
-end
-cfgStatusLbl.Text = "Config Loaded!"
-cfgStatusLbl.TextColor3 = MH.NEON.Pink
-end
-end
+
 saveCfgBtn.MouseButton1Click:Connect(saveCurrentConfig)
 loadCfgBtn.MouseButton1Click:Connect(loadSavedConfig)
+
 UserInputService.InputBegan:Connect(function(input, gp)
-if not gp and input.KeyCode == Enum.KeyCode.Insert then
-MH.mainFrame.Visible = not MH.mainFrame.Visible
-end
+	if not gp and input.KeyCode == Enum.KeyCode.Insert then
+		MH.mainFrame.Visible = not MH.mainFrame.Visible
+	end
 end)
+
 MH.switchTab(1)
+
 MH.playIntroAnimation(function()
-pcall(loadSavedConfig)
-MH.mainFrame.Visible = true
-MH.uiScale.Scale = 0.85
-TweenService:Create(MH.uiScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-Scale = MH.currentScale
-}):Play()
+	pcall(loadSavedConfig)
+	MH.mainFrame.Visible = true
+	MH.uiScale.Scale = 0.85
+	TweenService:Create(MH.uiScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Scale = MH.currentScale
+	}):Play()
 end)
