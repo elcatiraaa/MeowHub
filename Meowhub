@@ -1,6 +1,6 @@
 -- ============================================================================
--- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ (ЧАСТЬ 1 ИЗ 2)
--- Инструкция: Очисти файл на GitHub, вставь Часть 1, затем сразу ниже Часть 2
+-- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ V2 (ЧАСТЬ 1 ИЗ 2)
+-- Исправлены: Auto-Size Watermark, точное разделение Players/Bots ESP, компактный ESP
 -- ============================================================================
 local MH = {}
 
@@ -229,7 +229,7 @@ function MH.playIntro(onDone)
 end
 
 -- ============================================================================
--- 2. ОСНОВНОЕ ОКНО, WATERMARK, TOASTS И КОНСТРУКТОРЫ UI
+-- 2. ОСНОВНОЕ ОКНО, AUTO-SIZE WATERMARK, TOASTS И КОНСТРУКТОРЫ UI
 -- ============================================================================
 MH.screenGui = Instance.new("ScreenGui", MH.playerGui)
 MH.screenGui.Name = "MeowHubUI"
@@ -260,7 +260,7 @@ function MH.toast(title, sub, col)
 	slot.Size = UDim2.new(1, 0, 0, 48)
 	slot.BackgroundTransparency = 1
 
-	local card = Instance.new("Frame", slot)
+local card = Instance.new("Frame", slot)
 card.Size = UDim2.new(1, 0, 1, 0)
 card.Position = UDim2.new(1, 40, 0, 0)
 card.BackgroundColor3 = Color3.fromRGB(18, 16, 28)
@@ -302,19 +302,23 @@ out.Completed:Wait()
 if slot then slot:Destroy() end
 end)
 end
--- Live Watermark
+-- Live Watermark (AutomaticSize.X — никогда не обрезает длинный список функций!)
 MH.wm = Instance.new("Frame", MH.overlayGui)
-MH.wm.Size = UDim2.new(0, 320, 0, 32)
+MH.wm.Size = UDim2.new(0, 0, 0, 30)
+MH.wm.AutomaticSize = Enum.AutomaticSize.X
 MH.wm.Position = UDim2.new(0, 16, 0, 12)
 MH.wm.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
-MH.wm.BackgroundTransparency = 0.18
+MH.wm.BackgroundTransparency = 0.22
 MH.corner(MH.wm, 9)
 local wmSt = Instance.new("UIStroke", MH.wm)
 wmSt.Thickness = 1.4
 wmSt.Color = MH.NEON.Pink
+local wmPad = Instance.new("UIPadding", MH.wm)
+wmPad.PaddingLeft = UDim.new(0, 12)
+wmPad.PaddingRight = UDim.new(0, 12)
 MH.wmLbl = Instance.new("TextLabel", MH.wm)
-MH.wmLbl.Size = UDim2.new(1, -20, 1, 0)
-MH.wmLbl.Position = UDim2.new(0, 10, 0, 0)
+MH.wmLbl.Size = UDim2.new(0, 0, 1, 0)
+MH.wmLbl.AutomaticSize = Enum.AutomaticSize.X
 MH.wmLbl.BackgroundTransparency = 1
 MH.wmLbl.Font = Enum.Font.GothamBold
 MH.wmLbl.TextSize = 11.5
@@ -332,9 +336,8 @@ if MH.wm.Visible then
 local ping = math.floor(MH.player:GetNetworkPing() * 1000)
 local list = {}
 for k, _ in pairs(MH.activeModules) do table.insert(list, k) end
-local extra = (#list > 0) and (" | " .. table.concat(list, ", ")) or ""
+local extra = (#list > 0) and (" | " .. table.concat(list, " • ")) or ""
 MH.wmLbl.Text = string.format("MeowHub • %d FPS • %d ms%s", fps, ping, extra)
-MH.wm.Size = UDim2.new(0, math.clamp(#MH.wmLbl.Text * 6.8 + 24, 220, 680), 0, 32)
 end
 end
 end)
@@ -688,7 +691,7 @@ if ang < bestAng then bestAng = ang best = part end
 end
 for _, p in ipairs(MH.Players:GetPlayers()) do if p ~= MH.player and p.Character then check(p.Character) end end
 for _, o in ipairs(MH.Workspace:GetDescendants()) do
-if o:IsA("Model") and not MH.Players:GetPlayerFromCharacter(o) and o:FindFirstChildOfClass("Humanoid") then
+if o:IsA("Model") and not MH.Players:GetPlayerFromCharacter(o) and not MH.Players:FindFirstChild(o.Name) and o:FindFirstChildOfClass("Humanoid") then
 local n = o.Name:lower()
 local pn = o.Parent and o.Parent.Name:lower() or ""
 if pn == "enemies" or pn == "bots" or n:find("enemy") or n:find("bot") or n:find("bandit") or n:find("boss") or n:find("pirate") or n:find("marine") then
@@ -905,7 +908,7 @@ end
 end
 end, "fruitOn")
 -- ============================================================================
--- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ (ЧАСТЬ 2 ИЗ 2)
+-- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ V2 (ЧАСТЬ 2 ИЗ 2)
 -- ============================================================================
 
 -- ============================================================================
@@ -1298,7 +1301,7 @@ end
 end)
 MH.player.CharacterAdded:Connect(function() if MH.mov.Fly then task.wait(0.2) MH.startFly() end end)
 -- ============================================================================
--- 5. VISUALS PAGE: ENTITY ESP + 12 ЦВЕТОВ + NO FOG/SHADOWS + SKY VIBE + TRACERS
+-- 5. VISUALS PAGE: КОМПАКТНЫЙ ENTITY ESP (РАЗДЕЛЁННЫЕ PLAYERS / BOTS) + SKY + TRACERS
 -- ============================================================================
 local vp = MH.pages["Visuals"]
 MH.header(vp, "Stylized Entity ESP")
@@ -1318,11 +1321,21 @@ if not m or not m:IsA("Model") or m == MH.player.Character then return nil end
 local hum = m:FindFirstChildOfClass("Humanoid")
 local root = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 if not hum or not root or hum.Health <= 0 then return nil end
-local op = MH.Players:GetPlayerFromCharacter(m)
-if op then return (op ~= MH.player) and "Players" or nil end
+-- Точное определение реального игрока (даже внутри Workspace.Characters в Blox Fruits)
+local op = MH.Players:GetPlayerFromCharacter(m) or MH.Players:FindFirstChild(m.Name)
+if not op then
+for _, p in ipairs(MH.Players:GetPlayers()) do
+if p.Character == m then op = p break end
+end
+end
+if op then
+return (op ~= MH.player) and "Players" or nil
+end
 local ln = m.Name:lower()
 local pn = m.Parent and m.Parent.Name:lower() or ""
-if pn == "enemies" or pn == "bots" or ln:find("enemy") or ln:find("bot") or ln:find("bandit") or ln:find("boss") or ln:find("pirate") or ln:find("marine") then
+if pn == "enemies" or pn == "bots" or pn == "enemy" or pn == "mobs"
+or ln:find("enemy") or ln:find("bot") or ln:find("bandit") or ln:find("boss")
+or ln:find("pirate") or ln:find("marine") or ln:find("lv%.") then
 return "Enemies"
 end
 return "NPCs"
@@ -1339,41 +1352,44 @@ function MH.addEsp(m)
 if MH.esp.Entries[m] then return end
 local cat = MH.classifyModel(m)
 if not cat then return end
-local root = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
-if not root then return end
+local head = m:FindFirstChild("Head") or m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
+if not head then return end
 local hl = Instance.new("Highlight", MH.espStore)
 hl.Adornee = m
-hl.FillTransparency = 0.65
-hl.OutlineTransparency = 0
+hl.FillTransparency = 0.78
+hl.OutlineTransparency = 0.15
+-- Компактная полупрозрачная табличка высоко над головой (не закрывает модель игрока!)
 local bb = Instance.new("BillboardGui", MH.espStore)
-bb.Adornee = root
-bb.Size = UDim2.new(0, 172, 0, 42)
-bb.StudsOffset = Vector3.new(0, 3.2, 0)
+bb.Adornee = head
+bb.Size = UDim2.new(0, 128, 0, 28)
+bb.StudsOffset = Vector3.new(0, 3.6, 0)
 bb.AlwaysOnTop = true
 bb.MaxDistance = math.huge
 local card = Instance.new("Frame", bb)
 card.Size = UDim2.new(1, 0, 1, 0)
 card.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
-card.BackgroundTransparency = 0.22
-MH.corner(card, 8)
+card.BackgroundTransparency = 0.48
+MH.corner(card, 6)
 local st = Instance.new("UIStroke", card)
-st.Thickness = 1.2
+st.Thickness = 1
+st.Transparency = 0.3
 local r1 = Instance.new("TextLabel", card)
-r1.Size = UDim2.new(1, -12, 0, 16)
-r1.Position = UDim2.new(0, 8, 0, 4)
+r1.Size = UDim2.new(1, -8, 0, 13)
+r1.Position = UDim2.new(0, 4, 0, 2)
 r1.BackgroundTransparency = 1
 r1.Font = Enum.Font.GothamBold
-r1.TextSize = 11
+r1.TextSize = 9.5
 r1.TextColor3 = Color3.fromRGB(248, 245, 255)
-r1.TextXAlignment = Enum.TextXAlignment.Left
+r1.TextXAlignment = Enum.TextXAlignment.Center
+r1.TextTruncate = Enum.TextTruncate.AtEnd
 local r2 = Instance.new("TextLabel", card)
-r2.Size = UDim2.new(1, -12, 0, 13)
-r2.Position = UDim2.new(0, 8, 0, 21)
+r2.Size = UDim2.new(1, -8, 0, 11)
+r2.Position = UDim2.new(0, 4, 0, 15)
 r2.BackgroundTransparency = 1
 r2.Font = Enum.Font.GothamSemibold
-r2.TextSize = 10
-r2.TextXAlignment = Enum.TextXAlignment.Left
-MH.esp.Entries[m] = {cat = cat, hl = hl, bb = bb, st = st, r1 = r1, r2 = r2, root = root}
+r2.TextSize = 8.5
+r2.TextXAlignment = Enum.TextXAlignment.Center
+MH.esp.Entries[m] = {cat = cat, hl = hl, bb = bb, st = st, r1 = r1, r2 = r2, root = head}
 end
 function MH.scanEsp()
 for _, p in ipairs(MH.Players:GetPlayers()) do if p ~= MH.player and p.Character then MH.addEsp(p.Character) end end
@@ -1426,7 +1442,7 @@ end
 addColorPicker("Players ESP Color (12 Colors)", function(c) MH.esp.PlrCol = c end)
 addColorPicker("Enemies / Bots ESP Color (12 Colors)", function(c) MH.esp.EnmCol = c end)
 addColorPicker("NPCs ESP Color (12 Colors)", function(c) MH.esp.NpcCol = c end)
--- No Fog, No Shadows & Sky Vibe (6 цветов неба)
+-- No Fog, No Shadows & Sky Vibe
 MH.header(vp, "Atmosphere, No Fog & Sky Vibe")
 MH.world = {FogEnd = MH.Lighting.FogEnd, FogStart = MH.Lighting.FogStart, FogCol = MH.Lighting.FogColor, Shadows = MH.Lighting.GlobalShadows, Amb = MH.Lighting.Ambient, Out = MH.Lighting.OutdoorAmbient, NoFog = false, CC = nil}
 MH.toggle(vp, "No Fog, No Shadows & Max Render", false, function(s)
@@ -1527,7 +1543,8 @@ local root = e.root
 if not m or not m.Parent or not hum or hum.Health <= 0 or not root or not root.Parent then
 MH.delEsp(m)
 else
-local cat = e.cat
+local cat = MH.classifyModel(m) or e.cat
+e.cat = cat
 local okCat = (cat == "Players" and MH.esp.Plr) or (cat == "Enemies" and MH.esp.Enm) or (cat == "NPCs" and MH.esp.Npc)
 local dM = myRoot and math.floor((myRoot.Position - root.Position).Magnitude / 3.57) or 0
 local act = okCat and (dM <= MH.esp.Dist)
@@ -1540,9 +1557,9 @@ e.hl.OutlineColor = col
 e.hl.DepthMode = MH.esp.Walls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
 e.st.Color = col
 e.r1.Visible = MH.esp.Name
-e.r1.Text = string.format("[%s] %s", cat == "Players" and "PLR" or (cat == "Enemies" and "BOT" or "NPC"), m.Name)
+e.r1.Text = m.Name
 local pts = {}
-if MH.esp.HP then table.insert(pts, string.format("%d/%d HP", math.ceil(hum.Health), math.ceil(hum.MaxHealth))) end
+if MH.esp.HP then table.insert(pts, string.format("%d HP", math.ceil(hum.Health))) end
 if MH.esp.ShowD then table.insert(pts, string.format("%dм", dM)) end
 e.r2.TextColor3 = col
 e.r2.Text = table.concat(pts, " • ")
@@ -1857,7 +1874,8 @@ MH.cam.FcMouse = MH.UserInputService.InputChanged:Connect(function(inp)
 if not MH.cam.FcOn then return end
 if inp.UserInputType == Enum.UserInputType.MouseMovement and MH.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
 MH.UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
-MH.cam.FcRot = Vector2.new(math.clamp(MH.cam.FcRot.X - inp.Delta.Y * 0.004, -1.52, 1.52), MH.cam.FcRot.Y - inp.Delta.X * 0.004)
+MH.cam
+.FcRot = Vector2.new(math.clamp(MH.cam.FcRot.X - inp.Delta.Y * 0.004, -1.52, 1.52), MH.cam.FcRot.Y - inp.Delta.X * 0.004)
 elseif not MH.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
 MH.UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 end
