@@ -61,7 +61,7 @@ MH.THEMES = {
 
 MH.currentOpacity = 0.96
 MH.currentScale = 1.0
-MH.currentTheme = MH.THEMES
+MH.currentTheme = select(2, next(MH.THEMES))
 
 local TWEEN_SMOOTH = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local TWEEN_TAB = TweenInfo.new(0.30, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
