@@ -976,7 +976,7 @@ neonHolder.Position = UDim2.new(0, 14, 0, 34)
 neonHolder.BackgroundTransparency = 1
 local neonGrid = Instance.new("UIGridLayout", neonHolder)
 neonGrid.CellSize = UDim2.new(0, 84, 0, 28)
-neonGrid.CellPadding = UDim.new(0, 6, 0, 6)
+neonGrid.CellPadding = UDim2.new(0, 6, 0, 6)
 for idx, cData in ipairs(neonColors) do
 local cBtn = Instance.new("TextButton", neonHolder)
 cBtn.BackgroundColor3 = cData.Color
