@@ -1,27 +1,29 @@
 -- ============================================================================
--- MEOW HUB • ОСНОВНОЙ ФАЙЛ (ЧАСТЬ 1 ИЗ 2)
--- Инструкция: Полностью замени содержимое основного файла на Часть 1 + Часть 2
+-- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ (ЧАСТЬ 1 ИЗ 2)
+-- Инструкция: Очисти файл на GitHub, вставь Часть 1, затем сразу ниже Часть 2
 -- ============================================================================
-local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
-local Lighting = game:GetService("Lighting")
-local HttpService = game:GetService("HttpService")
-local VirtualUser = game:GetService("VirtualUser")
-local Workspace = game:GetService("Workspace")
-local Camera = Workspace.CurrentCamera
+local MH = {}
 
-local player = Players.LocalPlayer or Players:GetPropertyChangedSignal("LocalPlayer"):Wait() and Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+MH.Players = game:GetService("Players")
+MH.TweenService = game:GetService("TweenService")
+MH.UserInputService = game:GetService("UserInputService")
+MH.RunService = game:GetService("RunService")
+MH.SoundService = game:GetService("SoundService")
+MH.Lighting = game:GetService("Lighting")
+MH.HttpService = game:GetService("HttpService")
+MH.VirtualUser = game:GetService("VirtualUser")
+MH.Workspace = game:GetService("Workspace")
+MH.Camera = MH.Workspace.CurrentCamera
 
-for _, name in ipairs({"MeowIntroUI", "MeowHubUI", "FruitTrackerUI", "MeowESPStorage", "MeowCombatEffects", "MeowAimFovGui"}) do
-	local old = playerGui:FindFirstChild(name)
+MH.player = MH.Players.LocalPlayer or (MH.Players:GetPropertyChangedSignal("LocalPlayer"):Wait() and MH.Players.LocalPlayer)
+MH.playerGui = MH.player:WaitForChild("PlayerGui")
+
+for _, name in ipairs({"MeowIntroUI", "MeowHubUI", "FruitTrackerUI", "MeowESPStorage", "MeowAimFovGui", "MeowExtHudGui", "MeowSpiderSenseGhosts"}) do
+	local old = MH.playerGui:FindFirstChild(name) or MH.Workspace:FindFirstChild(name)
 	if old then old:Destroy() end
 end
 
-local NEON = {
+MH.NEON = {
 	Pink = Color3.fromRGB(255, 110, 200),
 	Purple = Color3.fromRGB(165, 95, 255),
 	SoftBlue = Color3.fromRGB(95, 180, 255),
@@ -29,7 +31,7 @@ local NEON = {
 	Crimson = Color3.fromRGB(255, 65, 85)
 }
 
-local THEMES = {
+MH.THEMES = {
 	{Name = "Black", Bg = Color3.fromRGB(15, 14, 24), Panel = Color3.fromRGB(23, 21, 36), Text = Color3.fromRGB(246, 244, 255), Sub = Color3.fromRGB(155, 150, 185)},
 	{Name = "White", Bg = Color3.fromRGB(240, 242, 248), Panel = Color3.fromRGB(224, 227, 238), Text = Color3.fromRGB(22, 22, 34), Sub = Color3.fromRGB(95, 100, 120)},
 	{Name = "Purple", Bg = Color3.fromRGB(32, 18, 54), Panel = Color3.fromRGB(45, 26, 74), Text = Color3.fromRGB(248, 242, 255), Sub = Color3.fromRGB(185, 165, 215)},
@@ -37,15 +39,15 @@ local THEMES = {
 	{Name = "Red", Bg = Color3.fromRGB(46, 16, 22), Panel = Color3.fromRGB(64, 23, 32), Text = Color3.fromRGB(255, 242, 244), Sub = Color3.fromRGB(215, 165, 172)}
 }
 
-local currentOpacity = 0.96
-local currentScale = 1.0
-local currentTheme = select(2, next(THEMES))
+MH.currentOpacity = 0.96
+MH.currentScale = 1.0
+MH.currentTheme = select(2, next(MH.THEMES))
 
-local TWEEN_SMOOTH = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local TWEEN_TAB = TweenInfo.new(0.30, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
-local TWEEN_FAST = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+MH.TWEEN_SMOOTH = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+MH.TWEEN_TAB = TweenInfo.new(0.30, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
+MH.TWEEN_FAST = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
-local function addCorner(parent, radius)
+function MH.corner(parent, radius)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, radius or 14)
 	c.Parent = parent
@@ -55,8 +57,8 @@ end
 -- ============================================================================
 -- 1. ИНТРО-ЗАСТАВКА С ЛАПКОЙ
 -- ============================================================================
-local function playIntroAnimation(onFinishedCallback)
-	local introGui = Instance.new("ScreenGui", playerGui)
+function MH.playIntro(onDone)
+	local introGui = Instance.new("ScreenGui", MH.playerGui)
 	introGui.Name = "MeowIntroUI"
 	introGui.ResetOnSpawn = false
 	introGui.IgnoreGuiInset = true
@@ -76,38 +78,38 @@ local function playIntroAnimation(onFinishedCallback)
 	})
 	bgGrad.Rotation = 135
 
-	local centerHolder = Instance.new("Frame", overlay)
-	centerHolder.Size = UDim2.new(0, 260, 0, 240)
-	centerHolder.Position = UDim2.new(0.5, -130, 0.5, -120)
-	centerHolder.BackgroundTransparency = 1
+	local center = Instance.new("Frame", overlay)
+	center.Size = UDim2.new(0, 260, 0, 240)
+	center.Position = UDim2.new(0.5, -130, 0.5, -120)
+	center.BackgroundTransparency = 1
 
-	local ringWrapper = Instance.new("Frame", centerHolder)
-	ringWrapper.Size = UDim2.new(0, 160, 0, 160)
-	ringWrapper.Position = UDim2.new(0.5, -80, 0, 0)
-	ringWrapper.BackgroundTransparency = 1
+	local ringWrap = Instance.new("Frame", center)
+	ringWrap.Size = UDim2.new(0, 160, 0, 160)
+	ringWrap.Position = UDim2.new(0.5, -80, 0, 0)
+	ringWrap.BackgroundTransparency = 1
 
-	local ringTrack = Instance.new("Frame", ringWrapper)
+	local ringTrack = Instance.new("Frame", ringWrap)
 	ringTrack.Size = UDim2.new(0, 132, 0, 132)
 	ringTrack.Position = UDim2.new(0.5, -66, 0.5, -66)
 	ringTrack.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	ringTrack.BackgroundTransparency = 0.96
 	ringTrack.ZIndex = 2
-	addCorner(ringTrack, 999)
+	MH.corner(ringTrack, 999)
 
-	local trackStroke = Instance.new("UIStroke", ringTrack)
-	trackStroke.Thickness = 4
-	trackStroke.Color = Color3.fromRGB(185, 115, 255)
-	trackStroke.Transparency = 1
+	local trackSt = Instance.new("UIStroke", ringTrack)
+	trackSt.Thickness = 4
+	trackSt.Color = Color3.fromRGB(185, 115, 255)
+	trackSt.Transparency = 1
 
-	local vectorPaw = Instance.new("Frame", ringWrapper)
-	vectorPaw.Size = UDim2.new(0, 56, 0, 56)
-	vectorPaw.Position = UDim2.new(0.5, -28, 0.5, -28)
-	vectorPaw.BackgroundTransparency = 1
-	vectorPaw.ZIndex = 4
+	local pawBox = Instance.new("Frame", ringWrap)
+	pawBox.Size = UDim2.new(0, 56, 0, 56)
+	pawBox.Position = UDim2.new(0.5, -28, 0.5, -28)
+	pawBox.BackgroundTransparency = 1
+	pawBox.ZIndex = 4
 
-	local pawParts = {}
+	local pads = {}
 	local function addPad(w, h, x, y, rot)
-		local p = Instance.new("Frame", vectorPaw)
+		local p = Instance.new("Frame", pawBox)
 		p.Size = UDim2.new(0, w, 0, h)
 		p.Position = UDim2.new(0.5, x, 0.5, y)
 		p.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -116,8 +118,8 @@ local function playIntroAnimation(onFinishedCallback)
 		p.BackgroundTransparency = 1
 		p.BorderSizePixel = 0
 		p.ZIndex = 4
-		addCorner(p, 999)
-		table.insert(pawParts, p)
+		MH.corner(p, 999)
+		table.insert(pads, p)
 	end
 	addPad(26, 20, 0, 10, 0)
 	addPad(10, 14, -18, -4, -22)
@@ -125,21 +127,21 @@ local function playIntroAnimation(onFinishedCallback)
 	addPad(11, 15, 7, -14, 8)
 	addPad(10, 14, 18, -4, 22)
 
-	local function makeHalfArc(isRight)
-		local clip = Instance.new("Frame", ringWrapper)
+	local function halfArc(isRight)
+		local clip = Instance.new("Frame", ringWrap)
 		clip.Size = UDim2.new(0, 80, 0, 160)
 		clip.Position = isRight and UDim2.new(0.5, 0, 0, 0) or UDim2.new(0.5, -80, 0, 0)
 		clip.BackgroundTransparency = 1
 		clip.ClipsDescendants = true
 		clip.ZIndex = 6
 
-		local circle = Instance.new("Frame", clip)
-		circle.Size = UDim2.new(0, 132, 0, 132)
-		circle.Position = isRight and UDim2.new(0, -66, 0.5, -66) or UDim2.new(0, 14, 0.5, -66)
-		circle.BackgroundTransparency = 1
-		addCorner(circle, 999)
+		local circ = Instance.new("Frame", clip)
+		circ.Size = UDim2.new(0, 132, 0, 132)
+		circ.Position = isRight and UDim2.new(0, -66, 0.5, -66) or UDim2.new(0, 14, 0.5, -66)
+		circ.BackgroundTransparency = 1
+		MH.corner(circ, 999)
 
-		local st = Instance.new("UIStroke", circle)
+		local st = Instance.new("UIStroke", circ)
 		st.Thickness = 4.5
 		st.Color = Color3.fromRGB(255, 255, 255)
 
@@ -159,138 +161,236 @@ local function playIntroAnimation(onFinishedCallback)
 		return g, st
 	end
 
-	local rGrad, rStroke = makeHalfArc(true)
-	local lGrad, lStroke = makeHalfArc(false)
+	local rGrad, rSt = halfArc(true)
+	local lGrad, lSt = halfArc(false)
 
-	local titleLbl = Instance.new("TextLabel", centerHolder)
-	titleLbl.Size = UDim2.new(1, 0, 0, 34)
-	titleLbl.Position = UDim2.new(0, 0, 0, 168)
-	titleLbl.BackgroundTransparency = 1
-	titleLbl.Text = "Meow Hub"
-	titleLbl.Font = Enum.Font.GothamBlack
-	titleLbl.TextSize = 28
-	titleLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-	titleLbl.TextTransparency = 1
-	titleLbl.ZIndex = 6
+	local tLbl = Instance.new("TextLabel", center)
+	tLbl.Size = UDim2.new(1, 0, 0, 34)
+	tLbl.Position = UDim2.new(0, 0, 0, 168)
+	tLbl.BackgroundTransparency = 1
+	tLbl.Text = "Meow Hub"
+	tLbl.Font = Enum.Font.GothamBlack
+	tLbl.TextSize = 28
+	tLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+	tLbl.TextTransparency = 1
+	tLbl.ZIndex = 6
 
-	local subLbl = Instance.new("TextLabel", centerHolder)
-	subLbl.Size = UDim2.new(1, 0, 0, 18)
-	subLbl.Position = UDim2.new(0, 0, 0, 204)
-	subLbl.BackgroundTransparency = 1
-	subLbl.Text = "by @el_catira"
-	subLbl.Font = Enum.Font.GothamMedium
-	subLbl.TextSize = 13
-	subLbl.TextColor3 = Color3.fromRGB(205, 165, 235)
-	subLbl.TextTransparency = 1
-	subLbl.ZIndex = 6
+	local sLbl = Instance.new("TextLabel", center)
+	sLbl.Size = UDim2.new(1, 0, 0, 18)
+	sLbl.Position = UDim2.new(0, 0, 0, 204)
+	sLbl.BackgroundTransparency = 1
+	sLbl.Text = "by @el_catira"
+	sLbl.Font = Enum.Font.GothamMedium
+	sLbl.TextSize = 13
+	sLbl.TextColor3 = Color3.fromRGB(205, 165, 235)
+	sLbl.TextTransparency = 1
+	sLbl.ZIndex = 6
 
-	TweenService:Create(overlay, TweenInfo.new(0.4), {BackgroundTransparency = 0.12}):Play()
-	TweenService:Create(trackStroke, TweenInfo.new(0.4), {Transparency = 0.72}):Play()
-	TweenService:Create(titleLbl, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
-	TweenService:Create(subLbl, TweenInfo.new(0.6), {TextTransparency = 0.15}):Play()
-	for _, p in ipairs(pawParts) do
-		TweenService:Create(p, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {BackgroundTransparency = 0}):Play()
+	MH.TweenService:Create(overlay, TweenInfo.new(0.35), {BackgroundTransparency = 0.12}):Play()
+	MH.TweenService:Create(trackSt, TweenInfo.new(0.35), {Transparency = 0.72}):Play()
+	MH.TweenService:Create(tLbl, TweenInfo.new(0.45), {TextTransparency = 0}):Play()
+	MH.TweenService:Create(sLbl, TweenInfo.new(0.55), {TextTransparency = 0.15}):Play()
+	for _, p in ipairs(pads) do
+		MH.TweenService:Create(p, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {BackgroundTransparency = 0}):Play()
 	end
 
-	local startTime = os.clock()
+	local t0 = os.clock()
 	local conn
-	conn = RunService.RenderStepped:Connect(function(dt)
+	conn = MH.RunService.RenderStepped:Connect(function(dt)
 		bgGrad.Rotation = (bgGrad.Rotation + 18 * dt) % 360
-		local alpha = math.clamp((os.clock() - startTime) / 2.1, 0, 1)
-		local angle = (1 - math.pow(1 - alpha, 3)) * 360
-		if angle <= 180 then
-			rGrad.Rotation = 180 + angle
+		local a = math.clamp((os.clock() - t0) / 2.0, 0, 1)
+		local ang = (1 - math.pow(1 - a, 3)) * 360
+		if ang <= 180 then
+			rGrad.Rotation = 180 + ang
 			lGrad.Rotation = 0
 		else
 			rGrad.Rotation = 360
-			lGrad.Rotation = angle - 180
+			lGrad.Rotation = ang - 180
 		end
-		if alpha >= 1 then
+		if a >= 1 then
 			conn:Disconnect()
-			local outInfo = TweenInfo.new(0.35)
-			local outTween = TweenService:Create(overlay, outInfo, {BackgroundTransparency = 1})
-			outTween:Play()
-			TweenService:Create(trackStroke, outInfo, {Transparency = 1}):Play()
-			TweenService:Create(rStroke, outInfo, {Transparency = 1}):Play()
-			TweenService:Create(lStroke, outInfo, {Transparency = 1}):Play()
-			TweenService:Create(titleLbl, outInfo, {TextTransparency = 1}):Play()
-			TweenService:Create(subLbl, outInfo, {TextTransparency = 1}):Play()
-			for _, p in ipairs(pawParts) do
-				TweenService:Create(p, outInfo, {BackgroundTransparency = 1}):Play()
+			local out = TweenInfo.new(0.32)
+			local tw = MH.TweenService:Create(overlay, out, {BackgroundTransparency = 1})
+			tw:Play()
+			MH.TweenService:Create(trackSt, out, {Transparency = 1}):Play()
+			MH.TweenService:Create(rSt, out, {Transparency = 1}):Play()
+			MH.TweenService:Create(lSt, out, {Transparency = 1}):Play()
+			MH.TweenService:Create(tLbl, out, {TextTransparency = 1}):Play()
+			MH.TweenService:Create(sLbl, out, {TextTransparency = 1}):Play()
+			for _, p in ipairs(pads) do
+				MH.TweenService:Create(p, out, {BackgroundTransparency = 1}):Play()
 			end
-			outTween.Completed:Connect(function()
+			tw.Completed:Connect(function()
 				introGui:Destroy()
-				if onFinishedCallback then onFinishedCallback() end
+				if onDone then onDone() end
 			end)
 		end
 	end)
 end
 
 -- ============================================================================
--- 2. ОСНОВНОЙ КАРКАС MEOWHUB
+-- 2. ОСНОВНОЕ ОКНО, WATERMARK, TOASTS И КОНСТРУКТОРЫ UI
 -- ============================================================================
-local screenGui = Instance.new("ScreenGui", playerGui)
-screenGui.Name = "MeowHubUI"
-screenGui.ResetOnSpawn = false
-screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+MH.screenGui = Instance.new("ScreenGui", MH.playerGui)
+MH.screenGui.Name = "MeowHubUI"
+MH.screenGui.ResetOnSpawn = false
+MH.screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local panelElements, textElements, subTextElements = {}, {}, {}
+MH.overlayGui = Instance.new("ScreenGui", MH.playerGui)
+MH.overlayGui.Name = "MeowExtHudGui"
+MH.overlayGui.ResetOnSpawn = false
+MH.overlayGui.IgnoreGuiInset = true
 
-local mainFrame = Instance.new("Frame", screenGui)
-mainFrame.Size = UDim2.new(0, 620, 0, 420)
-mainFrame.Position = UDim2.new(0.5, -310, 0.5, -210)
-mainFrame.BackgroundColor3 = currentTheme.Bg
-mainFrame.BackgroundTransparency = 1 - currentOpacity
-mainFrame.Visible = false
-addCorner(mainFrame, 18)
+MH.panelEls, MH.textEls, MH.subEls = {}, {}, {}
+MH.activeModules = {}
+MH.toastsOn = true
 
-local uiScale = Instance.new("UIScale", mainFrame)
-uiScale.Scale = 0.88
+MH.toastBox = Instance.new("Frame", MH.overlayGui)
+MH.toastBox.Size = UDim2.new(0, 290, 1, -30)
+MH.toastBox.Position = UDim2.new(1, -306, 0, 15)
+MH.toastBox.BackgroundTransparency = 1
+local tList = Instance.new("UIListLayout", MH.toastBox)
+tList.Padding = UDim.new(0, 6)
+tList.VerticalAlignment = Enum.VerticalAlignment.Bottom
 
-local neonStroke = Instance.new("UIStroke", mainFrame)
+function MH.toast(title, sub, col)
+	if not MH.toastsOn then return end
+	local accent = col or MH.NEON.Pink
+	local slot = Instance.new("Frame", MH.toastBox)
+	slot.Size = UDim2.new(1, 0, 0, 48)
+	slot.BackgroundTransparency = 1
+
+	local card = Instance.new("Frame", slot)
+card.Size = UDim2.new(1, 0, 1, 0)
+card.Position = UDim2.new(1, 40, 0, 0)
+card.BackgroundColor3 = Color3.fromRGB(18, 16, 28)
+card.BackgroundTransparency = 0.12
+MH.corner(card, 10)
+local st = Instance.new("UIStroke", card)
+st.Color = accent
+st.Thickness = 1.3
+local bar = Instance.new("Frame", card)
+bar.Size = UDim2.new(0, 4, 0.68, 0)
+bar.Position = UDim2.new(0, 8, 0.16, 0)
+bar.BackgroundColor3 = accent
+bar.BorderSizePixel = 0
+MH.corner(bar, 999)
+local l1 = Instance.new("TextLabel", card)
+l1.Size = UDim2.new(1, -24, 0, 18)
+l1.Position = UDim2.new(0, 18, 0, 5)
+l1.BackgroundTransparency = 1
+l1.Text = title
+l1.Font = Enum.Font.GothamBold
+l1.TextSize = 11.5
+l1.TextColor3 = accent
+l1.TextXAlignment = Enum.TextXAlignment.Left
+local l2 = Instance.new("TextLabel", card)
+l2.Size = UDim2.new(1, -24, 0, 16)
+l2.Position = UDim2.new(0, 18, 0, 24)
+l2.BackgroundTransparency = 1
+l2.Text = sub
+l2.Font = Enum.Font.GothamMedium
+l2.TextSize = 11
+l2.TextColor3 = Color3.fromRGB(240, 238, 255)
+l2.TextXAlignment = Enum.TextXAlignment.Left
+MH.TweenService:Create(card, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+task.delay(2.4, function()
+if not card or not card.Parent then return end
+local out = MH.TweenService:Create(card, TweenInfo.new(0.25), {Position = UDim2.new(1, 40, 0, 0)})
+out:Play()
+out.Completed:Wait()
+if slot then slot:Destroy() end
+end)
+end
+-- Live Watermark
+MH.wm = Instance.new("Frame", MH.overlayGui)
+MH.wm.Size = UDim2.new(0, 320, 0, 32)
+MH.wm.Position = UDim2.new(0, 16, 0, 12)
+MH.wm.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
+MH.wm.BackgroundTransparency = 0.18
+MH.corner(MH.wm, 9)
+local wmSt = Instance.new("UIStroke", MH.wm)
+wmSt.Thickness = 1.4
+wmSt.Color = MH.NEON.Pink
+MH.wmLbl = Instance.new("TextLabel", MH.wm)
+MH.wmLbl.Size = UDim2.new(1, -20, 1, 0)
+MH.wmLbl.Position = UDim2.new(0, 10, 0, 0)
+MH.wmLbl.BackgroundTransparency = 1
+MH.wmLbl.Font = Enum.Font.GothamBold
+MH.wmLbl.TextSize = 11.5
+MH.wmLbl.TextColor3 = Color3.fromRGB(248, 245, 255)
+MH.wmLbl.TextXAlignment = Enum.TextXAlignment.Left
+MH.fpsFrames, MH.fpsTick = 0, os.clock()
+MH.RunService.RenderStepped:Connect(function()
+MH.fpsFrames += 1
+local now = os.clock()
+if now - MH.fpsTick >= 0.5 then
+local fps = math.floor(MH.fpsFrames / (now - MH.fpsTick) + 0.5)
+MH.fpsFrames = 0
+MH.fpsTick = now
+if MH.wm.Visible then
+local ping = math.floor(MH.player:GetNetworkPing() * 1000)
+local list = {}
+for k, _ in pairs(MH.activeModules) do table.insert(list, k) end
+local extra = (#list > 0) and (" | " .. table.concat(list, ", ")) or ""
+MH.wmLbl.Text = string.format("MeowHub • %d FPS • %d ms%s", fps, ping, extra)
+MH.wm.Size = UDim2.new(0, math.clamp(#MH.wmLbl.Text * 6.8 + 24, 220, 680), 0, 32)
+end
+end
+end)
+MH.mainFrame = Instance.new("Frame", MH.screenGui)
+MH.mainFrame.Size = UDim2.new(0, 620, 0, 420)
+MH.mainFrame.Position = UDim2.new(0.5, -310, 0.5, -210)
+MH.mainFrame.BackgroundColor3 = MH.currentTheme.Bg
+MH.mainFrame.BackgroundTransparency = 1 - MH.currentOpacity
+MH.mainFrame.Visible = false
+MH.corner(MH.mainFrame, 18)
+MH.uiScale = Instance.new("UIScale", MH.mainFrame)
+MH.uiScale.Scale = 0.88
+local neonStroke = Instance.new("UIStroke", MH.mainFrame)
 neonStroke.Thickness = 2
 neonStroke.Color = Color3.fromRGB(255, 255, 255)
 neonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-local strokeGradient = Instance.new("UIGradient", neonStroke)
-strokeGradient.Color = ColorSequence.new({
-ColorSequenceKeypoint.new(0.00, NEON.Pink),
-ColorSequenceKeypoint.new(0.35, NEON.Purple),
-ColorSequenceKeypoint.new(0.70, NEON.SoftBlue),
-ColorSequenceKeypoint.new(1.00, NEON.Pink)
+MH.strokeGrad = Instance.new("UIGradient", neonStroke)
+MH.strokeGrad.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0.00, MH.NEON.Pink),
+ColorSequenceKeypoint.new(0.35, MH.NEON.Purple),
+ColorSequenceKeypoint.new(0.70, MH.NEON.SoftBlue),
+ColorSequenceKeypoint.new(1.00, MH.NEON.Pink)
 })
-RunService.RenderStepped:Connect(function(dt)
-if mainFrame.Visible then
-strokeGradient.Rotation = (strokeGradient.Rotation + 90 * dt) % 360
+MH.RunService.RenderStepped:Connect(function(dt)
+if MH.mainFrame.Visible then
+MH.strokeGrad.Rotation = (MH.strokeGrad.Rotation + 90 * dt) % 360
 end
 end)
-local topBar = Instance.new("Frame", mainFrame)
+local topBar = Instance.new("Frame", MH.mainFrame)
 topBar.Size = UDim2.new(1, 0, 0, 56)
-topBar.BackgroundColor3 = currentTheme.Panel
-topBar.BackgroundTransparency = 1 - (currentOpacity * 0.7)
+topBar.BackgroundColor3 = MH.currentTheme.Panel
+topBar.BackgroundTransparency = 1 - (MH.currentOpacity * 0.7)
 topBar.BorderSizePixel = 0
-addCorner(topBar, 18)
-table.insert(panelElements, topBar)
-local titleLabel = Instance.new("TextLabel", topBar)
-titleLabel.Size = UDim2.new(0, 200, 0, 26)
-titleLabel.Position = UDim2.new(0, 20, 0, 7)
-titleLabel.BackgroundTransparency = 1
-titleLabel.Text = "MeowHub"
-titleLabel.Font = Enum.Font.GothamBlack
-titleLabel.TextSize = 21
-titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-local titleGrad = Instance.new("UIGradient", titleLabel)
-titleGrad.Color = strokeGradient.Color
-local subAuthor = Instance.new("TextLabel", topBar)
-subAuthor.Size = UDim2.new(0, 200, 0, 16)
-subAuthor.Position = UDim2.new(0, 21, 0, 33)
-subAuthor.BackgroundTransparency = 1
-subAuthor.Text = "By @el_catira"
-subAuthor.Font = Enum.Font.GothamMedium
-subAuthor.TextSize = 12
-subAuthor.TextColor3 = currentTheme.Sub
-subAuthor.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(subTextElements, subAuthor)
+MH.corner(topBar, 18)
+table.insert(MH.panelEls, topBar)
+local titleLbl = Instance.new("TextLabel", topBar)
+titleLbl.Size = UDim2.new(0, 200, 0, 26)
+titleLbl.Position = UDim2.new(0, 20, 0, 7)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Text = "MeowHub"
+titleLbl.Font = Enum.Font.GothamBlack
+titleLbl.TextSize = 21
+titleLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+local titleGrad = Instance.new("UIGradient", titleLbl)
+titleGrad.Color = MH.strokeGrad.Color
+local subAuth = Instance.new("TextLabel", topBar)
+subAuth.Size = UDim2.new(0, 200, 0, 16)
+subAuth.Position = UDim2.new(0, 21, 0, 33)
+subAuth.BackgroundTransparency = 1
+subAuth.Text = "By @el_catira"
+subAuth.Font = Enum.Font.GothamMedium
+subAuth.TextSize = 12
+subAuth.TextColor3 = MH.currentTheme.Sub
+subAuth.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.subEls, subAuth)
 local keyHint = Instance.new("TextLabel", topBar)
 keyHint.Size = UDim2.new(0, 180, 1, 0)
 keyHint.Position = UDim2.new(1, -198, 0, 0)
@@ -298,575 +398,468 @@ keyHint.BackgroundTransparency = 1
 keyHint.Text = "[INSERT] Toggle HUD"
 keyHint.Font = Enum.Font.GothamMedium
 keyHint.TextSize = 12
-keyHint.TextColor3 = currentTheme.Sub
+keyHint.TextColor3 = MH.currentTheme.Sub
 keyHint.TextXAlignment = Enum.TextXAlignment.Right
-table.insert(subTextElements, keyHint)
-local dragging, dragStart, startPos = false, nil, nil
-topBar.InputBegan:Connect(function(input)
-if input.UserInputType == Enum.UserInputType.MouseButton1 then
-dragging = true
-dragStart = input.Position
-startPos = mainFrame.Position
+table.insert(MH.subEls, keyHint)
+local drag, dStart, sPos = false, nil, nil
+topBar.InputBegan:Connect(function(i)
+if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = true dStart = i.Position sPos = MH.mainFrame.Position end
+end)
+topBar.InputEnded:Connect(function(i)
+if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end
+end)
+MH.UserInputService.InputChanged:Connect(function(i)
+if drag and i.UserInputType == Enum.UserInputType.MouseMovement then
+local d = i.Position - dStart
+MH.mainFrame.Position = UDim2.new(sPos.X.Scale, sPos.X.Offset + d.X, sPos.Y.Scale, sPos.Y.Offset + d.Y)
 end
 end)
-topBar.InputEnded:Connect(function(input)
-if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-end)
-UserInputService.InputChanged:Connect(function(input)
-if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-local delta = input.Position - dragStart
-mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-end
-end)
-local sidebar = Instance.new("Frame", mainFrame)
+local sidebar = Instance.new("Frame", MH.mainFrame)
 sidebar.Size = UDim2.new(0, 155, 1, -72)
 sidebar.Position = UDim2.new(0, 12, 0, 64)
-sidebar.BackgroundColor3 = currentTheme.Panel
-sidebar.BackgroundTransparency = 1 - (currentOpacity * 0.7)
-addCorner(sidebar, 14)
-table.insert(panelElements, sidebar)
+sidebar.BackgroundColor3 = MH.currentTheme.Panel
+sidebar.BackgroundTransparency = 1 - (MH.currentOpacity * 0.7)
+MH.corner(sidebar, 14)
+table.insert(MH.panelEls, sidebar)
 local activePill = Instance.new("Frame", sidebar)
 activePill.Size = UDim2.new(1, -16, 0, 40)
 activePill.Position = UDim2.new(0, 8, 0, 10)
 activePill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 activePill.BackgroundTransparency = 0.85
-addCorner(activePill, 10)
+MH.corner(activePill, 10)
 local pillGrad = Instance.new("UIGradient", activePill)
-pillGrad.Color = strokeGradient.Color
+pillGrad.Color = MH.strokeGrad.Color
 local tabsHolder = Instance.new("Frame", sidebar)
 tabsHolder.Size = UDim2.new(1, 0, 1, 0)
 tabsHolder.BackgroundTransparency = 1
 tabsHolder.ZIndex = 2
-local pagesContainer = Instance.new("Frame", mainFrame)
+local pagesContainer = Instance.new("Frame", MH.mainFrame)
 pagesContainer.Size = UDim2.new(1, -186, 1, -72)
 pagesContainer.Position = UDim2.new(0, 175, 0, 64)
-pagesContainer.BackgroundColor3 = currentTheme.Panel
-pagesContainer.BackgroundTransparency = 1 - (currentOpacity * 0.7)
+pagesContainer.BackgroundColor3 = MH.currentTheme.Panel
+pagesContainer.BackgroundTransparency = 1 - (MH.currentOpacity * 0.7)
 pagesContainer.ClipsDescendants = true
-addCorner(pagesContainer, 14)
-table.insert(panelElements, pagesContainer)
-local tabNames = {"Main", "Player", "Visuals", "Random", "Misc", "Settings"}
-local tabButtons, pagesByName = {}, {}
-local currentTab = 1
-local function switchTab(index)
-currentTab = index
-local targetBtn = tabButtons[index]
-if targetBtn then
-TweenService:Create(activePill, TWEEN_TAB, {Position = UDim2.new(0, 8, 0, targetBtn.Position.Y.Offset)}):Play()
+MH.corner(pagesContainer, 14)
+table.insert(MH.panelEls, pagesContainer)
+MH.tabNames = {"Main", "Player", "Visuals", "Random", "Misc", "Settings"}
+MH.tabBtns, MH.pages = {}, {}
+MH.currentTab = 1
+function MH.switchTab(idx)
+MH.currentTab = idx
+local btn = MH.tabBtns[idx]
+if btn then
+MH.TweenService:Create(activePill, MH.TWEEN_TAB, {Position = UDim2.new(0, 8, 0, btn.Position.Y.Offset)}):Play()
 end
-for i, name in ipairs(tabNames) do
-local btn, page = tabButtons[i], pagesByName[name]
-if i == index then
-TweenService:Create(btn, TWEEN_FAST, {TextColor3 = currentTheme.Text}):Play()
-page.Visible = true
-page.Position = UDim2.new(0, 18, 0, 0)
-TweenService:Create(page, TWEEN_SMOOTH, {Position = UDim2.new(0, 0, 0, 0)}):Play()
+for i, name in ipairs(MH.tabNames) do
+local b, p = MH.tabBtns[i], MH.pages[name]
+if i == idx then
+MH.TweenService:Create(b, MH.TWEEN_FAST, {TextColor3 = MH.currentTheme.Text}):Play()
+p.Visible = true
+p.Position = UDim2.new(0, 18, 0, 0)
+MH.TweenService:Create(p, MH.TWEEN_SMOOTH, {Position = UDim2.new(0, 0, 0, 0)}):Play()
 else
-TweenService:Create(btn, TWEEN_FAST, {TextColor3 = currentTheme.Sub}):Play()
-page.Visible = false
+MH.TweenService:Create(b, MH.TWEEN_FAST, {TextColor3 = MH.currentTheme.Sub}):Play()
+p.Visible = false
 end
 end
 end
-for i, name in ipairs(tabNames) do
-local yOffset = 10 + (i - 1) * 46
-local tabBtn = Instance.new("TextButton", tabsHolder)
-tabBtn.Size = UDim2.new(1, -16, 0, 40)
-tabBtn.Position = UDim2.new(0, 8, 0, yOffset)
-tabBtn.BackgroundTransparency = 1
-tabBtn.Text = "    " .. name
-tabBtn.Font = Enum.Font.GothamSemibold
-tabBtn.TextSize = 13.5
-tabBtn.TextColor3 = currentTheme.Sub
-tabBtn.TextXAlignment = Enum.TextXAlignment.Left
-tabBtn.MouseButton1Click:Connect(function() switchTab(i) end)
-local page = Instance.new("ScrollingFrame", pagesContainer)
-page.Size = UDim2.new(1, 0, 1, 0)
-page.BackgroundTransparency = 1
-page.BorderSizePixel = 0
-page.ScrollBarThickness = 3
-page.ScrollBarImageColor3 = NEON.Purple
-page.Visible = false
-local pad = Instance.new("UIPadding", page)
+for i, name in ipairs(MH.tabNames) do
+local yOff = 10 + (i - 1) * 46
+local b = Instance.new("TextButton", tabsHolder)
+b.Size = UDim2.new(1, -16, 0, 40)
+b.Position = UDim2.new(0, 8, 0, yOff)
+b.BackgroundTransparency = 1
+b.Text = "    " .. name
+b.Font = Enum.Font.GothamSemibold
+b.TextSize = 13.5
+b.TextColor3 = MH.currentTheme.Sub
+b.TextXAlignment = Enum.TextXAlignment.Left
+b.MouseButton1Click:Connect(function() MH.switchTab(i) end)
+local p = Instance.new("ScrollingFrame", pagesContainer)
+p.Size = UDim2.new(1, 0, 1, 0)
+p.BackgroundTransparency = 1
+p.BorderSizePixel = 0
+p.ScrollBarThickness = 3
+p.ScrollBarImageColor3 = MH.NEON.Purple
+p.Visible = false
+local pad = Instance.new("UIPadding", p)
 pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14), UDim.new(0, 14)
-local list = Instance.new("UIListLayout", page)
-list.Padding = UDim.new(0, 10)
-list.SortOrder = Enum.SortOrder.LayoutOrder
-list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-page.CanvasSize = UDim2.new(0, 0, 0, list.AbsoluteContentSize.Y + 28)
+local lst = Instance.new("UIListLayout", p)
+lst.Padding = UDim.new(0, 10)
+lst.SortOrder = Enum.SortOrder.LayoutOrder
+lst:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+p.CanvasSize = UDim2.new(0, 0, 0, lst.AbsoluteContentSize.Y + 28)
 end)
-tabButtons[i] = tabBtn
-pagesByName[name] = page
+MH.tabBtns[i] = b
+MH.pages[name] = p
 end
-local function applyVisualSettings()
-TweenService:Create(mainFrame, TWEEN_FAST, {BackgroundColor3 = currentTheme.Bg, BackgroundTransparency = 1 - currentOpacity}):Play()
-for _, p in ipairs(panelElements) do
+function MH.applyTheme()
+MH.TweenService:Create(MH.mainFrame, MH.TWEEN_FAST, {BackgroundColor3 = MH.currentTheme.Bg, BackgroundTransparency = 1 - MH.currentOpacity}):Play()
+for _, p in ipairs(MH.panelEls) do
 if p and p.Parent then
-TweenService:Create(p, TWEEN_FAST, {BackgroundColor3 = currentTheme.Panel, BackgroundTransparency = 1 - (currentOpacity * 0.72)}):Play()
+MH.TweenService:Create(p, MH.TWEEN_FAST, {BackgroundColor3 = MH.currentTheme.Panel, BackgroundTransparency = 1 - (MH.currentOpacity * 0.72)}):Play()
 end
 end
-for _, t in ipairs(textElements) do
-if t and t.Parent then TweenService:Create(t, TWEEN_FAST, {TextColor3 = currentTheme.Text}):Play() end
+for _, t in ipairs(MH.textEls) do
+if t and t.Parent then MH.TweenService:Create(t, MH.TWEEN_FAST, {TextColor3 = MH.currentTheme.Text}):Play() end
 end
-for _, s in ipairs(subTextElements) do
-if s and s.Parent then TweenService:Create(s, TWEEN_FAST, {TextColor3 = currentTheme.Sub}):Play() end
+for _, s in ipairs(MH.subEls) do
+if s and s.Parent then MH.TweenService:Create(s, MH.TWEEN_FAST, {TextColor3 = MH.currentTheme.Sub}):Play() end
 end
-for i, btn in ipairs(tabButtons) do
-btn.TextColor3 = (i == currentTab) and currentTheme.Text or currentTheme.Sub
+for i, b in ipairs(MH.tabBtns) do
+b.TextColor3 = (i == MH.currentTab) and MH.currentTheme.Text or MH.currentTheme.Sub
 end
 end
-local configGetters, configSetters, configState = {}, {}, {}
-local function createSectionHeader(parentPage, titleText)
-local header = Instance.new("TextLabel", parentPage)
-header.Size = UDim2.new(1, 0, 0, 20)
-header.BackgroundTransparency = 1
-header.Text = "  " .. string.upper(titleText)
-header.Font = Enum.Font.GothamBlack
-header.TextSize = 11
-header.TextColor3 = NEON.Pink
-header.TextXAlignment = Enum.TextXAlignment.Left
-return header
+MH.cfgGet, MH.cfgSet, MH.cfgState = {}, {}, {}
+function MH.header(page, text)
+local h = Instance.new("TextLabel", page)
+h.Size = UDim2.new(1, 0, 0, 20)
+h.BackgroundTransparency = 1
+h.Text = "  " .. string.upper(text)
+h.Font = Enum.Font.GothamBlack
+h.TextSize = 11
+h.TextColor3 = MH.NEON.Pink
+h.TextXAlignment = Enum.TextXAlignment.Left
+return h
 end
-local function createToggle(parentPage, title, defaultState, callback, configKey)
-local state = defaultState or false
-local card = Instance.new("Frame", parentPage)
+function MH.toggle(page, title, def, cb, key, silentToast)
+local st = def or false
+local card = Instance.new("Frame", page)
 card.Size = UDim2.new(1, 0, 0, 46)
-card.BackgroundColor3 = currentTheme.Panel
+card.BackgroundColor3 = MH.currentTheme.Panel
 card.BackgroundTransparency = 0.35
-addCorner(card, 12)
-table.insert(panelElements, card)
-local titleLbl = Instance.new("TextLabel", card)
-titleLbl.Size = UDim2.new(0.7, 0, 1, 0)
-titleLbl.Position = UDim2.new(0, 14, 0, 0)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Text = title
-titleLbl.Font = Enum.Font.GothamSemibold
-titleLbl.TextSize = 13
-titleLbl.TextColor3 = currentTheme.Text
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, titleLbl)
-local switchBg = Instance.new("TextButton", card)
-switchBg.Size = UDim2.new(0, 44, 0, 24)
-switchBg.Position = UDim2.new(1, -58, 0.5, -12)
-switchBg.BackgroundColor3 = state and NEON.Purple or Color3.fromRGB(10, 10, 18)
-switchBg.BackgroundTransparency = state and 0.1 or 0.35
-switchBg.Text = ""
-switchBg.AutoButtonColor = false
-addCorner(switchBg, 12)
-local knob = Instance.new("Frame", switchBg)
-knob.Size = UDim2.new(0, 18, 0, 18)
-knob.Position = state and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
-knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-addCorner(knob, 9)
-local function setVisual(newState, runCallback)
-state = newState
-if configKey then configState[configKey] = state end
-TweenService:Create(switchBg, TWEEN_FAST, {
-BackgroundColor3 = state and NEON.Purple or Color3.fromRGB(10, 10, 18),
-BackgroundTransparency = state and 0.1 or 0.35
+MH.corner(card, 12)
+table.insert(MH.panelEls, card)
+local lbl = Instance.new("TextLabel", card)
+lbl.Size = UDim2.new(0.7, 0, 1, 0)
+lbl.Position = UDim2.new(0, 14, 0, 0)
+lbl.BackgroundTransparency = 1
+lbl.Text = title
+lbl.Font = Enum.Font.GothamSemibold
+lbl.TextSize = 13
+lbl.TextColor3 = MH.currentTheme.Text
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, lbl)
+local sw = Instance.new("TextButton", card)
+sw.Size = UDim2.new(0, 44, 0, 24)
+sw.Position = UDim2.new(1, -58, 0.5, -12)
+sw.BackgroundColor3 = st and MH.NEON.Purple or Color3.fromRGB(10, 10, 18)
+sw.BackgroundTransparency = st and 0.1 or 0.35
+sw.Text = ""
+sw.AutoButtonColor = false
+MH.corner(sw, 12)
+local kn = Instance.new("Frame", sw)
+kn.Size = UDim2.new(0, 18, 0, 18)
+kn.Position = st and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+kn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(kn, 9)
+local function setVis(ns, runCb, showNotif)
+st = ns
+if key then MH.cfgState[key] = st end
+MH.activeModules[title] = st and true or nil
+MH.TweenService:Create(sw, MH.TWEEN_FAST, {
+BackgroundColor3 = st and MH.NEON.Purple or Color3.fromRGB(10, 10, 18),
+BackgroundTransparency = st and 0.1 or 0.35
 }):Play()
-TweenService:Create(knob, TWEEN_FAST, {Position = state and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)}):Play()
-if runCallback then pcall(callback, state) end
+MH.TweenService:Create(kn, MH.TWEEN_FAST, {Position = st and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)}):Play()
+if showNotif and not silentToast then
+MH.toast("MeowHub", title .. (st and ": ON" or ": OFF"), st and MH.NEON.Mint or MH.NEON.Crimson)
 end
-switchBg.MouseButton1Click:Connect(function() setVisual(not state, true) end)
-if configKey then
-configState[configKey] = state
-configGetters[configKey] = function() return state end
-configSetters[configKey] = function(val) setVisual(val == true, true) end
+if runCb then pcall(cb, st) end
+end
+sw.MouseButton1Click:Connect(function() setVis(not st, true, true) end)
+if key then
+MH.cfgState[key] = st
+MH.cfgGet[key] = function() return st end
+MH.cfgSet[key] = function(v) setVis(v == true, true, false) end
 end
 end
-local function createSlider(parentPage, title, minVal, maxVal, defaultVal, suffix, callback, configKey)
-local currentVal = defaultVal
-local card = Instance.new("Frame", parentPage)
+function MH.slider(page, title, minV, maxV, defV, suf, cb, key)
+local val = defV
+local card = Instance.new("Frame", page)
 card.Size = UDim2.new(1, 0, 0, 62)
-card.BackgroundColor3 = currentTheme.Panel
+card.BackgroundColor3 = MH.currentTheme.Panel
 card.BackgroundTransparency = 0.35
-addCorner(card, 12)
-table.insert(panelElements, card)
-local titleLbl = Instance.new("TextLabel", card)
-titleLbl.Size = UDim2.new(0.65, 0, 0, 24)
-titleLbl.Position = UDim2.new(0, 14, 0, 8)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Text = title
-titleLbl.Font = Enum.Font.GothamSemibold
-titleLbl.TextSize = 13
-titleLbl.TextColor3 = currentTheme.Text
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, titleLbl)
-local valLbl = Instance.new("TextLabel", card)
-valLbl.Size = UDim2.new(0.3, 0, 0, 24)
-valLbl.Position = UDim2.new(0.68, -14, 0, 8)
-valLbl.BackgroundTransparency = 1
-valLbl.Text = tostring(defaultVal) .. suffix
-valLbl.Font = Enum.Font.GothamBold
-valLbl.TextSize = 13
-valLbl.TextColor3 = NEON.Pink
-valLbl.TextXAlignment = Enum.TextXAlignment.Right
-local track = Instance.new("TextButton", card)
-track.Size = UDim2.new(1, -28, 0, 8)
-track.Position = UDim2.new(0, 14, 0, 40)
-track.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
-track.BackgroundTransparency = 0.35
-track.Text = ""
-track.AutoButtonColor = false
-addCorner(track, 6)
-local initPercent = (defaultVal - minVal) / (maxVal - minVal)
-local fill = Instance.new("Frame", track)
-fill.Size = UDim2.new(initPercent, 0, 1, 0)
-fill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-fill.BorderSizePixel = 0
-addCorner(fill, 6)
-local fillGrad = Instance.new("UIGradient", fill)
-fillGrad.Color = strokeGradient.Color
-local knob = Instance.new("Frame", track)
-knob.Size = UDim2.new(0, 16, 0, 16)
-knob.AnchorPoint = Vector2.new(0.5, 0.5)
-knob.Position = UDim2.new(initPercent, 0, 0.5, 0)
-knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-addCorner(knob, 10)
-local function setValue(value, runCallback)
-value = math.clamp(math.floor(value + 0.5), minVal, maxVal)
-currentVal = value
-if configKey then configState[configKey] = value end
-local snappedRel = (value - minVal) / (maxVal - minVal)
-fill.Size = UDim2.new(snappedRel, 0, 1, 0)
-knob.Position = UDim2.new(snappedRel, 0, 0.5, 0)
-valLbl.Text = tostring(value) .. suffix
-if runCallback then pcall(callback, value) end
+MH.corner(card, 12)
+table.insert(MH.panelEls, card)
+local lbl = Instance.new("TextLabel", card)
+lbl.Size = UDim2.new(0.65, 0, 0, 24)
+lbl.Position = UDim2.new(0, 14, 0, 8)
+lbl.BackgroundTransparency = 1
+lbl.Text = title
+lbl.Font = Enum.Font.GothamSemibold
+lbl.TextSize = 13
+lbl.TextColor3 = MH.currentTheme.Text
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, lbl)
+local vLbl = Instance.new("TextLabel", card)
+vLbl.Size = UDim2.new(0.3, 0, 0, 24)
+vLbl.Position = UDim2.new(0.68, -14, 0, 8)
+vLbl.BackgroundTransparency = 1
+vLbl.Text = tostring(defV) .. suf
+vLbl.Font = Enum.Font.GothamBold
+vLbl.TextSize = 13
+vLbl.TextColor3 = MH.NEON.Pink
+vLbl.TextXAlignment = Enum.TextXAlignment.Right
+local tr = Instance.new("TextButton", card)
+tr.Size = UDim2.new(1, -28, 0, 8)
+tr.Position = UDim2.new(0, 14, 0, 40)
+tr.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
+tr.BackgroundTransparency = 0.35
+tr.Text = ""
+tr.AutoButtonColor = false
+MH.corner(tr, 6)
+local pct = (defV - minV) / (maxV - minV)
+local fl = Instance.new("Frame", tr)
+fl.Size = UDim2.new(pct, 0, 1, 0)
+fl.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+fl.BorderSizePixel = 0
+MH.corner(fl, 6)
+local flGrad = Instance.new("UIGradient", fl)
+flGrad.Color = MH.strokeGrad.Color
+local kn = Instance.new("Frame", tr)
+kn.Size = UDim2.new(0, 16, 0, 16)
+kn.AnchorPoint = Vector2.new(0.5, 0.5)
+kn.Position = UDim2.new(pct, 0, 0.5, 0)
+kn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(kn, 10)
+local function setVal(nv, runCb)
+nv = math.clamp(math.floor(nv + 0.5), minV, maxV)
+val = nv
+if key then MH.cfgState[key] = val end
+local rel = (nv - minV) / (maxV - minV)
+fl.Size = UDim2.new(rel, 0, 1, 0)
+kn.Position = UDim2.new(rel, 0, 0.5, 0)
+vLbl.Text = tostring(nv) .. suf
+if runCb then pcall(cb, nv) end
 end
 local sliding = false
-local function updateSlider(inputX)
-local relX = math.clamp((inputX - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
-setValue(minVal + (maxVal - minVal) * relX, true)
+local function upd(ix)
+local rel = math.clamp((ix - tr.AbsolutePosition.X) / math.max(tr.AbsoluteSize.X, 1), 0, 1)
+setVal(minV + (maxV - minV) * rel, true)
 end
-track.InputBegan:Connect(function(input)
-if input.UserInputType == Enum.UserInputType.MouseButton1 then sliding = true updateSlider(input.Position.X) end
-end)
-UserInputService.InputEnded:Connect(function(input)
-if input.UserInputType == Enum.UserInputType.MouseButton1 then sliding = false end
-end)
-UserInputService.InputChanged:Connect(function(input)
-if sliding and input.UserInputType == Enum.UserInputType.MouseMovement then updateSlider(input.Position.X) end
-end)
-if configKey then
-configState[configKey] = defaultVal
-configGetters[configKey] = function() return currentVal end
-configSetters[configKey] = function(val) if type(val) == "number" then setValue(val, true) end end
+tr.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then sliding = true upd(i.Position.X) end end)
+MH.UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then sliding = false end end)
+MH.UserInputService.InputChanged:Connect(function(i) if sliding and i.UserInputType == Enum.UserInputType.MouseMovement then upd(i.Position.X) end end)
+if key then
+MH.cfgState[key] = defV
+MH.cfgGet[key] = function() return val end
+MH.cfgSet[key] = function(v) if type(v) == "number" then setVal(v, true) end end
 end
 end
--- ============================================================================
--- MEOW HUB • ОСНОВНОЙ ФАЙЛ (ЧАСТЬ 2 ИЗ 2)
--- ============================================================================
-
 -- ============================================================================
 -- 3. MAIN PAGE: AIMLOCK & FRUIT TRACKER
 -- ============================================================================
-do
-	local mainPage = pagesByName["Main"]
-	createSectionHeader(mainPage, "Combat & Aimlock")
-
-	local aimEnabled, aimBindType, aimBindKeyCode, aimMode = false, "MouseButton2", Enum.KeyCode.E, "Hold"
-	local showFovCircle, waitingForAimBind, MAX_DISTANCE, FOV = false, false, 600, 40
-	local isAiming, lockedPart, renderName = false, nil, "MeowAimLock"
-
-	local aimFovGui = Instance.new("ScreenGui", playerGui)
-	aimFovGui.Name = "MeowAimFovGui"
-	aimFovGui.ResetOnSpawn = false
-	aimFovGui.IgnoreGuiInset = true
-
-	local fovCircle = Instance.new("Frame", aimFovGui)
-	fovCircle.Size = UDim2.new(0, 160, 0, 160)
-	fovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
-	fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
-	fovCircle.BackgroundTransparency = 1
-	fovCircle.Visible = false
-	addCorner(fovCircle, 999)
-
-	local fovStroke = Instance.new("UIStroke", fovCircle)
-	fovStroke.Thickness = 1.6
-	fovStroke.Color = NEON.Pink
-	fovStroke.Transparency = 0.25
-
-	local function updateFovCircleSize()
-		if not Camera then return end
-		local radiusPx = (FOV / math.max(Camera.FieldOfView, 1)) * (Camera.ViewportSize.Y * 0.85)
-		fovCircle.Size = UDim2.new(0, radiusPx * 2, 0, radiusPx * 2)
-	end
-
-	local function isAlive(char)
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		return hum and hum.Health > 0
-	end
-
-	local function isEnemyModel(model)
-		if not model or not model:IsA("Model") or Players:GetPlayerFromCharacter(model) or not model:FindFirstChildOfClass("Humanoid") then return false end
-		local name = model.Name:lower()
-		local pName = model.Parent and model.Parent.Name:lower() or ""
-		return pName == "enemies" or pName == "bots" or pName == "enemy" or name:find("enemy") or name:find("bot") or name:find("bandit") or name:find("boss") or name:find("pirate") or name:find("marine")
-	end
-
-	local function findClosestTarget()
-		local closest, closestAngle = nil, FOV
-		local camCF = Camera.CFrame
-		local camPos, look = camCF.Position, camCF.LookVector
-		local function check(char)
-			if not isAlive(char) then return end
-			local part = char:FindFirstChild("LowerTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart")
-			if not part then return end
-			local offset = part.Position - camPos
-			local dist = offset.Magnitude
-			if dist > MAX_DISTANCE or dist < 1 then return end
-			local angle = math.deg(math.acos(math.clamp(look:Dot(offset.Unit), -1, 1)))
-			if angle < closestAngle then closestAngle = angle closest = part end
-		end
-		for _, plr in ipairs(Players:GetPlayers()) do if plr ~= player and plr.Character then check(plr.Character) end end
-		for _, obj in ipairs(Workspace:GetDescendants()) do if obj:IsA("Model") and isEnemyModel(obj) then check(obj) end end
-		return closest
-	end
-
-	local function stopAim()
-		if not isAiming then return end
-		isAiming = false
-		lockedPart = nil
-		pcall(function() RunService:UnbindFromRenderStep(renderName) end)
-	end
-
-	local function startAim()
-		if not aimEnabled or isAiming then return end
-		lockedPart = findClosestTarget()
-		if not lockedPart then return end
-		isAiming = true
-		RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 5, function()
-			if not aimEnabled or not isAiming or not lockedPart or not lockedPart.Parent or not isAlive(lockedPart.Parent) then
-				stopAim()
-				return
-			end
-			Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, lockedPart.Position - Vector3.new(0, 0.4, 0))
-		end)
-	end
-
-	local function matchesAimInput(input)
-		if aimBindType == "MouseButton1" then return input.UserInputType == Enum.UserInputType.MouseButton1
-		elseif aimBindType == "MouseButton2" then return input.UserInputType == Enum.UserInputType.MouseButton2
-		elseif aimBindType == "MouseButton3" then return input.UserInputType == Enum.UserInputType.MouseButton3
-		elseif aimBindType == "KeyCode" then return input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == aimBindKeyCode end
-		return false
-	end
-
-	createToggle(mainPage, "AimLock", false, function(state)
-		aimEnabled = state
-		fovCircle.Visible = (state and showFovCircle)
-		if not state then stopAim() end
-	end, "aimEnabled")
-
-	createToggle(mainPage, "Show Aim FOV Ring", false, function(state)
-		showFovCircle = state
-		fovCircle.Visible = (aimEnabled and showFovCircle)
-		updateFovCircleSize()
-	end, "showFovCircle")
-
-	local aimCard = Instance.new("Frame", mainPage)
-	aimCard.Size = UDim2.new(1, 0, 0, 86)
-	aimCard.BackgroundColor3 = currentTheme.Panel
-	aimCard.BackgroundTransparency = 0.35
-	addCorner(aimCard, 12)
-	table.insert(panelElements, aimCard)
-
-	local aimTitle = Instance.new("TextLabel", aimCard)
-	aimTitle.Size = UDim2.new(0.45, 0, 0, 26)
-	aimTitle.Position = UDim2.new(0, 14, 0, 8)
-	aimTitle.BackgroundTransparency = 1
-	aimTitle.Text = "Aim Key & Mode"
-	aimTitle.Font = Enum.Font.GothamSemibold
-	aimTitle.TextSize = 13
-	aimTitle.TextColor3 = currentTheme.Text
-	aimTitle.TextXAlignment = Enum.TextXAlignment.Left
-	table.insert(textElements, aimTitle)
-
-	local modeBtn = Instance.new("TextButton", aimCard)
-	modeBtn.Size = UDim2.new(0, 114, 0, 26)
-	modeBtn.Position = UDim2.new(1, -128, 0, 8)
-	modeBtn.BackgroundColor3 = NEON.Purple
-	modeBtn.Text = "Mode: Hold"
-	modeBtn.Font = Enum.Font.GothamBold
-	modeBtn.TextSize = 11.5
-	modeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-	addCorner(modeBtn, 8)
-
-	local function updateModeVisual()
-		modeBtn.Text = "Mode: " .. aimMode
-		modeBtn.BackgroundColor3 = (aimMode == "Hold") and NEON.Purple or NEON.Pink
-	end
-	modeBtn.MouseButton1Click:Connect(function()
-		stopAim()
-		aimMode = (aimMode == "Hold") and "Toggle" or "Hold"
-		configState["aimMode"] = aimMode
-		updateModeVisual()
-	end)
-	configGetters["aimMode"] = function() return aimMode end
-	configSetters["aimMode"] = function(v) if v == "Hold" or v == "Toggle" then aimMode = v updateModeVisual() end end
-
-	local bindHolder = Instance.new("Frame", aimCard)
-	bindHolder.Size = UDim2.new(1, -28, 0, 32)
-	bindHolder.Position = UDim2.new(0, 14, 0, 44)
-	bindHolder.BackgroundTransparency = 1
-	local bindLayout = Instance.new("UIListLayout", bindHolder)
-	bindLayout.FillDirection = Enum.FillDirection.Horizontal
-	bindLayout.Padding = UDim.new(0, 6)
-
-	local aimBindBtns, customLetterBtn = {}, nil
-	local function updateAimBindBtns()
-		for name, btn in pairs(aimBindBtns) do
-			local active = (aimBindType == name)
-			btn.BackgroundColor3 = active and NEON.Purple or Color3.fromRGB(14, 13, 24)
-			btn.BackgroundTransparency = active and 0.1 or 0.35
-		end
-		if customLetterBtn then
-			local isKey = (aimBindType == "KeyCode")
-			customLetterBtn.BackgroundColor3 = isKey and NEON.Pink or Color3.fromRGB(14, 13, 24)
-			customLetterBtn.BackgroundTransparency = isKey and 0.1 or 0.35
-			customLetterBtn.Text = isKey and ("Key: " .. aimBindKeyCode.Name) or "Custom Key"
-		end
-	end
-
-	for _, item in ipairs({{Label = "M1", Type = "MouseButton1"}, {Label = "M2", Type = "MouseButton2"}, {Label = "M3", Type = "MouseButton3"}}) do
-		local b = Instance.new("TextButton", bindHolder)
-		b.Size = UDim2.new(0, 62, 1, 0)
-		b.Text = item.Label
-		b.Font = Enum.Font.GothamBold
-		b.TextSize = 12
-		b.TextColor3 = Color3.fromRGB(255, 255, 255)
-		addCorner(b, 8)
-		aimBindBtns[item.Type] = b
-		b.MouseButton1Click:Connect(function()
-			waitingForAimBind = false
-			stopAim()
-			aimBindType = item.Type
-			configState["aimBindType"] = aimBindType
-			updateAimBindBtns()
-		end)
-	end
-
-	customLetterBtn = Instance.new("TextButton", bindHolder)
-	customLetterBtn.Size = UDim2.new(0, 142, 1, 0)
-	customLetterBtn.Text = "Custom Key"
-	customLetterBtn.Font = Enum.Font.GothamBold
-	customLetterBtn.TextSize = 12
-	customLetterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-	addCorner(customLetterBtn, 8)
-	customLetterBtn.MouseButton1Click:Connect(function()
-		stopAim()
-		waitingForAimBind = true
-		customLetterBtn.Text = "Press any letter..."
-		customLetterBtn.BackgroundColor3 = NEON.SoftBlue
-	end)
-	updateAimBindBtns()
-
-	UserInputService.InputBegan:Connect(function(input, gp)
-		if waitingForAimBind then
-			if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown and input.KeyCode ~= Enum.KeyCode.Insert then
-				aimBindType = "KeyCode"
-				aimBindKeyCode = input.KeyCode
-				waitingForAimBind = false
-				updateAimBindBtns()
-			end
-			return
-		end
-		if gp or not aimEnabled then return end
-		if matchesAimInput(input) then
-			if aimMode == "Hold" then startAim()
-			elseif aimMode == "Toggle" then if isAiming then stopAim() else startAim() end end
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if aimMode == "Hold" and matchesAimInput(input) then stopAim() end
-	end)
-	player.CharacterAdded:Connect(stopAim)
-
-	createSlider(mainPage, "Aim FOV", 10, 180, 40, "°", function(v) FOV = v updateFovCircleSize() end, "aimFov")
-	createSlider(mainPage, "Aim Max Distance", 50, 2000, 600, "m", function(v) MAX_DISTANCE = v end, "aimDist")
-
-	-- Fruit Tracker
-	createSectionHeader(mainPage, "World & Fruit Tracker")
-	local fruitTrackerEnabled = false
-	local RARITY_CONFIG = {
-		Common = {label = "ОБЫЧНЫЙ", main = Color3.fromRGB(210, 215, 225)},
-		Uncommon = {label = "НЕОБЫЧНЫЙ", main = Color3.fromRGB(85, 185, 255)},
-		Rare = {label = "РЕДКИЙ", main = Color3.fromRGB(185, 110, 255)},
-		Legendary = {label = "ЛЕГЕНДАРНЫЙ", main = Color3.fromRGB(255, 85, 195)},
-		Mythical = {label = "МИФИЧЕСКИЙ", main = Color3.fromRGB(255, 65, 65)}
-	}
-	local TARGET_FRUITS = {
-		["Rocket Fruit"] = "Common", ["Spin Fruit"] = "Common", ["Blade Fruit"] = "Common", ["Spring Fruit"] = "Common",
-["Bomb Fruit"] = "Common", ["Smoke Fruit"] = "Common", ["Spike Fruit"] = "Common", ["Flame Fruit"] = "Uncommon",
-["Ice Fruit"] = "Uncommon", ["Sand Fruit"] = "Uncommon", ["Dark Fruit"] = "Uncommon", ["Eagle Fruit"] = "Uncommon",
-["Diamond Fruit"] = "Uncommon", ["Light Fruit"] = "Rare", ["Rubber Fruit"] = "Rare", ["Ghost Fruit"] = "Rare",
-["Magma Fruit"] = "Rare", ["Quake Fruit"] = "Legendary", ["Buddha Fruit"] = "Legendary", ["Love Fruit"] = "Legendary",
-["Creation Fruit"] = "Legendary", ["Spider Fruit"] = "Legendary", ["Sound Fruit"] = "Legendary", ["Phoenix Fruit"] = "Legendary",
-["Portal Fruit"] = "Legendary", ["Lightning Fruit"] = "Legendary", ["Pain Fruit"] = "Legendary", ["Blizzard Fruit"] = "Legendary",
-["Gravity Fruit"] = "Mythical", ["Mammoth Fruit"] = "Mythical", ["T-Rex Fruit"] = "Mythical", ["Dough Fruit"] = "Mythical",
-["Shadow Fruit"] = "Mythical", ["Venom Fruit"] = "Mythical", ["Gas Fruit"] = "Mythical", ["Spirit Fruit"] = "Mythical",
-["Tiger Fruit"] = "Mythical", ["Yeti Fruit"] = "Mythical", ["Magnet Fruit"] = "Mythical", ["Kitsune Fruit"] = "Mythical",
-["Control Fruit"] = "Mythical", ["Dragon Fruit"] = "Mythical"
-}
-local trackerGui = Instance.new("ScreenGui", playerGui)
-trackerGui.Name = "FruitTrackerUI"
-trackerGui.ResetOnSpawn = false
-trackerGui.IgnoreGuiInset = true
-trackerGui.Enabled = false
-local notifContainer = Instance.new("Frame", trackerGui)
-notifContainer.Size = UDim2.new(0, 340, 1, -40)
-notifContainer.Position = UDim2.new(1, -360, 0, 20)
-notifContainer.BackgroundTransparency = 1
-local notifLayout = Instance.new("UIListLayout", notifContainer)
-notifLayout.Padding = UDim.new(0, 8)
-notifLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-local function showFruitNotif(fruitName, rarityKey, headerText)
-if not fruitTrackerEnabled then return end
-local rData = RARITY_CONFIG[rarityKey] or RARITY_CONFIG.Common
-local slot = Instance.new("Frame", notifContainer)
-slot.Size = UDim2.new(1, 0, 0, 64)
-slot.BackgroundTransparency = 1
-local card = Instance.new("Frame", slot)
-card.Size = UDim2.new(1, 0, 1, 0)
-card.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-card.BackgroundTransparency = 0.08
-addCorner(card, 10)
-local st = Instance.new("UIStroke", card)
-st.Color = rData.main
-st.Thickness = 1.5
-local t1 = Instance.new("TextLabel", card)
-t1.Size = UDim2.new(1, -20, 0, 20)
-t1.Position = UDim2.new(0, 14, 0, 8)
-t1.BackgroundTransparency = 1
-t1.Text = headerText .. " • " .. rData.label
-t1.TextColor3 = rData.main
-t1.Font = Enum.Font.GothamBold
-t1.TextSize = 11
-t1.TextXAlignment = Enum.TextXAlignment.Left
-local t2 = Instance.new("TextLabel", card)
-t2.Size = UDim2.new(1, -20, 0, 26)
-t2.Position = UDim2.new(0, 14, 0, 28)
-t2.BackgroundTransparency = 1
-t2.Text = fruitName
-t2.TextColor3 = Color3.fromRGB(255, 255, 255)
-t2.Font = Enum.Font.GothamBold
-t2.TextSize = 17
-t2.TextXAlignment = Enum.TextXAlignment.Left
-task.delay(15, function() if slot then slot:Destroy() end end)
+MH.aim = {On = false, BindType = "MouseButton2", Key = Enum.KeyCode.E, Mode = "Hold", Ring = false, Wait = false, Dist = 600, Fov = 40, Active = false, Target = nil}
+local fovGui = Instance.new("ScreenGui", MH.playerGui)
+fovGui.Name = "MeowAimFovGui"
+fovGui.ResetOnSpawn = false
+fovGui.IgnoreGuiInset = true
+MH.fovRing = Instance.new("Frame", fovGui)
+MH.fovRing.Size = UDim2.new(0, 160, 0, 160)
+MH.fovRing.Position = UDim2.new(0.5, 0, 0.5, 0)
+MH.fovRing.AnchorPoint = Vector2.new(0.5, 0.5)
+MH.fovRing.BackgroundTransparency = 1
+MH.fovRing.Visible = false
+MH.corner(MH.fovRing, 999)
+local fSt = Instance.new("UIStroke", MH.fovRing)
+fSt.Thickness = 1.6
+fSt.Color = MH.NEON.Pink
+fSt.Transparency = 0.25
+function MH.updFovRing()
+if not MH.Camera then return end
+local r = (MH.aim.Fov / math.max(MH.Camera.FieldOfView, 1)) * (MH.Camera.ViewportSize.Y * 0.85)
+MH.fovRing.Size = UDim2.new(0, r * 2, 0, r * 2)
 end
-local trackedFruits = {}
-local function trackFruit(obj)
-if not fruitTrackerEnabled or trackedFruits[obj] then return end
-local rKey = TARGET_FRUITS[obj.Name]
-if not rKey then return end
-local rData = RARITY_CONFIG[rKey]
+function MH.findTarget()
+local best, bestAng = nil, MH.aim.Fov
+local cf = MH.Camera.CFrame
+local pos, look = cf.Position, cf.LookVector
+local function check(char)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if not hum or hum.Health <= 0 then return end
+local part = char:FindFirstChild("LowerTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart")
+if not part then return end
+local off = part.Position - pos
+local d = off.Magnitude
+if d > MH.aim.Dist or d < 1 then return end
+local ang = math.deg(math.acos(math.clamp(look:Dot(off.Unit), -1, 1)))
+if ang < bestAng then bestAng = ang best = part end
+end
+for _, p in ipairs(MH.Players:GetPlayers()) do if p ~= MH.player and p.Character then check(p.Character) end end
+for _, o in ipairs(MH.Workspace:GetDescendants()) do
+if o:IsA("Model") and not MH.Players:GetPlayerFromCharacter(o) and o:FindFirstChildOfClass("Humanoid") then
+local n = o.Name:lower()
+local pn = o.Parent and o.Parent.Name:lower() or ""
+if pn == "enemies" or pn == "bots" or n:find("enemy") or n:find("bot") or n:find("bandit") or n:find("boss") or n:find("pirate") or n:find("marine") then
+check(o)
+end
+end
+end
+return best
+end
+function MH.stopAim()
+if not MH.aim.Active then return end
+MH.aim.Active = false
+MH.aim.Target = nil
+pcall(function() MH.RunService:UnbindFromRenderStep("MeowAimLock") end)
+end
+function MH.startAim()
+if not MH.aim.On or MH.aim.Active then return end
+MH.aim.Target = MH.findTarget()
+if not MH.aim.Target then return end
+MH.aim.Active = true
+MH.RunService:BindToRenderStep("MeowAimLock", Enum.RenderPriority.Camera.Value + 5, function()
+local t = MH.aim.Target
+local hum = t and t.Parent and t.Parent:FindFirstChildOfClass("Humanoid")
+if not MH.aim.On or not MH.aim.Active or not t or not t.Parent or not hum or hum.Health <= 0 then
+MH.stopAim()
+return
+end
+MH.Camera.CFrame = CFrame.lookAt(MH.Camera.CFrame.Position, t.Position - Vector3.new(0, 0.4, 0))
+end)
+end
+local mp = MH.pages["Main"]
+MH.header(mp, "Combat & Aimlock")
+MH.toggle(mp, "AimLock", false, function(s) MH.aim.On = s MH.fovRing.Visible = (s and MH.aim.Ring) if not s then MH.stopAim() end end, "aimOn")
+MH.toggle(mp, "Show Aim FOV Ring", false, function(s) MH.aim.Ring = s MH.fovRing.Visible = (MH.aim.On and s) MH.updFovRing() end, "aimRing")
+local aimCard = Instance.new("Frame", mp)
+aimCard.Size = UDim2.new(1, 0, 0, 86)
+aimCard.BackgroundColor3 = MH.currentTheme.Panel
+aimCard.BackgroundTransparency = 0.35
+MH.corner(aimCard, 12)
+table.insert(MH.panelEls, aimCard)
+local aimTit = Instance.new("TextLabel", aimCard)
+aimTit.Size = UDim2.new(0.45, 0, 0, 26)
+aimTit.Position = UDim2.new(0, 14, 0, 8)
+aimTit.BackgroundTransparency = 1
+aimTit.Text = "Aim Key & Mode"
+aimTit.Font = Enum.Font.GothamSemibold
+aimTit.TextSize = 13
+aimTit.TextColor3 = MH.currentTheme.Text
+aimTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, aimTit)
+local modeBtn = Instance.new("TextButton", aimCard)
+modeBtn.Size = UDim2.new(0, 114, 0, 26)
+modeBtn.Position = UDim2.new(1, -128, 0, 8)
+modeBtn.BackgroundColor3 = MH.NEON.Purple
+modeBtn.Text = "Mode: Hold"
+modeBtn.Font = Enum.Font.GothamBold
+modeBtn.TextSize = 11.5
+modeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(modeBtn, 8)
+modeBtn.MouseButton1Click:Connect(function()
+MH.stopAim()
+MH.aim.Mode = (MH.aim.Mode == "Hold") and "Toggle" or "Hold"
+modeBtn.Text = "Mode: " .. MH.aim.Mode
+modeBtn.BackgroundColor3 = (MH.aim.Mode == "Hold") and MH.NEON.Purple or MH.NEON.Pink
+end)
+local bHolder = Instance.new("Frame", aimCard)
+bHolder.Size = UDim2.new(1, -28, 0, 32)
+bHolder.Position = UDim2.new(0, 14, 0, 44)
+bHolder.BackgroundTransparency = 1
+local bLay = Instance.new("UIListLayout", bHolder)
+bLay.FillDirection = Enum.FillDirection.Horizontal
+bLay.Padding = UDim.new(0, 6)
+local aimBtns, keyBtn = {}, nil
+local function updAimBtns()
+for k, b in pairs(aimBtns) do
+local act = (MH.aim.BindType == k)
+b.BackgroundColor3 = act and MH.NEON.Purple or Color3.fromRGB(14, 13, 24)
+b.BackgroundTransparency = act and 0.1 or 0.35
+end
+local isK = (MH.aim.BindType == "KeyCode")
+keyBtn.BackgroundColor3 = isK and MH.NEON.Pink or Color3.fromRGB(14, 13, 24)
+keyBtn.BackgroundTransparency = isK and 0.1 or 0.35
+keyBtn.Text = isK and ("Key: " .. MH.aim.Key.Name) or "Custom Key"
+end
+for _, it in ipairs({{L = "M1", T = "MouseButton1"}, {L = "M2", T = "MouseButton2"}, {L = "M3", T = "MouseButton3"}}) do
+local b = Instance.new("TextButton", bHolder)
+b.Size = UDim2.new(0, 62, 1, 0)
+b.Text = it.L
+b.Font = Enum.Font.GothamBold
+b.TextSize = 12
+b.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(b, 8)
+aimBtns[it.T] = b
+b.MouseButton1Click:Connect(function() MH.aim.Wait = false MH.stopAim() MH.aim.BindType = it.T updAimBtns() end)
+end
+keyBtn = Instance.new("TextButton", bHolder)
+keyBtn.Size = UDim2.new(0, 142, 1, 0)
+keyBtn.Text = "Custom Key"
+keyBtn.Font = Enum.Font.GothamBold
+keyBtn.TextSize = 12
+keyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(keyBtn, 8)
+keyBtn.MouseButton1Click:Connect(function() MH.stopAim() MH.aim.Wait = true keyBtn.Text = "Press key..." keyBtn.BackgroundColor3 = MH.NEON.SoftBlue end)
+updAimBtns()
+local function matchAim(inp)
+if MH.aim.BindType == "MouseButton1" then return inp.UserInputType == Enum.UserInputType.MouseButton1
+elseif MH.aim.BindType == "MouseButton2" then return inp.UserInputType == Enum.UserInputType.MouseButton2
+elseif MH.aim.BindType == "MouseButton3" then return inp.UserInputType == Enum.UserInputType.MouseButton3
+elseif MH.aim.BindType == "KeyCode" then return inp.UserInputType == Enum.UserInputType.Keyboard and inp.KeyCode == MH.aim.Key end
+return false
+end
+MH.UserInputService.InputBegan:Connect(function(inp, gp)
+if MH.aim.Wait then
+if inp.UserInputType == Enum.UserInputType.Keyboard and inp.KeyCode ~= Enum.KeyCode.Unknown and inp.KeyCode ~= Enum.KeyCode.Insert then
+MH.aim.BindType = "KeyCode"
+MH.aim.Key = inp.KeyCode
+MH.aim.Wait = false
+updAimBtns()
+end
+return
+end
+if gp or not MH.aim.On then return end
+if matchAim(inp) then
+if MH.aim.Mode == "Hold" then MH.startAim()
+elseif MH.aim.Mode == "Toggle" then if MH.aim.Active then MH.stopAim() else MH.startAim() end end
+end
+end)
+MH.UserInputService.InputEnded:Connect(function(inp)
+if MH.aim.Mode == "Hold" and matchAim(inp) then MH.stopAim() end
+end)
+MH.player.CharacterAdded:Connect(MH.stopAim)
+MH.slider(mp, "Aim FOV", 10, 180, 40, "°", function(v) MH.aim.Fov = v MH.updFovRing() end, "aimFov")
+MH.slider(mp, "Aim Max Distance", 50, 2000, 600, "m", function(v) MH.aim.Dist = v end, "aimDist")
+-- Fruit Tracker
+MH.header(mp, "World & Fruit Tracker")
+MH.fruitOn = false
+MH.fruits = {}
+MH.FRUITS_DB = {
+["Rocket Fruit"] = Color3.fromRGB(210, 215, 225), ["Spin Fruit"] = Color3.fromRGB(210, 215, 225),
+["Blade Fruit"] = Color3.fromRGB(210, 215, 225), ["Spring Fruit"] = Color3.fromRGB(210, 215, 225),
+["Bomb Fruit"] = Color3.fromRGB(210, 215, 225), ["Smoke Fruit"] = Color3.fromRGB(210, 215, 225),
+["Spike Fruit"] = Color3.fromRGB(210, 215, 225), ["Flame Fruit"] = Color3.fromRGB(85, 185, 255),
+["Ice Fruit"] = Color3.fromRGB(85, 185, 255), ["Sand Fruit"] = Color3.fromRGB(85, 185, 255),
+["Dark Fruit"] = Color3.fromRGB(85, 185, 255), ["Eagle Fruit"] = Color3.fromRGB(85, 185, 255),
+["Diamond Fruit"] = Color3.fromRGB(85, 185, 255), ["Light Fruit"] = Color3.fromRGB(185, 110, 255),
+["Rubber Fruit"] = Color3.fromRGB(185, 110, 255), ["Ghost Fruit"] = Color3.fromRGB(185, 110, 255),
+["Magma Fruit"] = Color3.fromRGB(185, 110, 255), ["Quake Fruit"] = Color3.fromRGB(255, 85, 195),
+["Buddha Fruit"] = Color3.fromRGB(255, 85, 195), ["Love Fruit"] = Color3.fromRGB(255, 85, 195),
+["Creation Fruit"] = Color3.fromRGB(255, 85, 195), ["Spider Fruit"] = Color3.fromRGB(255, 85, 195),
+["Sound Fruit"] = Color3.fromRGB(255, 85, 195), ["Phoenix Fruit"] = Color3.fromRGB(255, 85, 195),
+["Portal Fruit"] = Color3.fromRGB(255, 85, 195), ["Lightning Fruit"] = Color3.fromRGB(255, 85, 195),
+["Pain Fruit"] = Color3.fromRGB(255, 85, 195), ["Blizzard Fruit"] = Color3.fromRGB(255, 85, 195),
+["Gravity Fruit"] = Color3.fromRGB(255, 65, 65), ["Mammoth Fruit"] = Color3.fromRGB(255, 65, 65),
+["T-Rex Fruit"] = Color3.fromRGB(255, 65, 65), ["Dough Fruit"] = Color3.fromRGB(255, 65, 65),
+["Shadow Fruit"] = Color3.fromRGB(255, 65, 65), ["Venom Fruit"] = Color3.fromRGB(255, 65, 65),
+["Gas Fruit"] = Color3.fromRGB(255, 65, 65), ["Spirit Fruit"] = Color3.fromRGB(255, 65, 65),
+["Tiger Fruit"] = Color3.fromRGB(255, 65, 65), ["Yeti Fruit"] = Color3.fromRGB(255, 65, 65),
+["Magnet Fruit"] = Color3.fromRGB(255, 65, 65), ["Kitsune Fruit"] = Color3.fromRGB(255, 65, 65),
+["Control Fruit"] = Color3.fromRGB(255, 65, 65), ["Dragon Fruit"] = Color3.fromRGB(255, 65, 65)
+}
+function MH.addFruit(obj)
+if not MH.fruitOn or MH.fruits[obj] then return end
+local col = MH.FRUITS_DB[obj.Name]
+if not col then return end
 local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart", true)
 if not part then return end
 local hl = Instance.new("Highlight", obj)
 hl.Adornee = obj
-hl.FillColor = rData.main
+hl.FillColor = col
 hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-hl.FillTransparency = 0.55
+hl.FillTransparency = 0.5
 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 local bb = Instance.new("BillboardGui", obj)
 bb.Adornee = part
@@ -876,332 +869,443 @@ bb.AlwaysOnTop = true
 local lbl = Instance.new("TextLabel", bb)
 lbl.Size = UDim2.new(1, 0, 1, 0)
 lbl.BackgroundTransparency = 1
-lbl.TextColor3 = rData.main
+lbl.TextColor3 = col
 lbl.TextStrokeTransparency = 0
 lbl.Font = Enum.Font.GothamBold
 lbl.TextSize = 14
 lbl.Text = obj.Name
-trackedFruits[obj] = {hl = hl, bb = bb, part = part, lbl = lbl, name = obj.Name}
-showFruitNotif(obj.Name, rKey, "НА КАРТЕ ФРУКТ")
+MH.fruits[obj] = {hl = hl, bb = bb, part = part, lbl = lbl, name = obj.Name}
+MH.toast("Fruit Spawned!", obj.Name, col)
 end
-Workspace.ChildAdded:Connect(function(obj) if fruitTrackerEnabled and TARGET_FRUITS[obj.Name] then task.wait(0.2) trackFruit(obj) end end)
-RunService.RenderStepped:Connect(function()
-if not fruitTrackerEnabled then return end
-local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+MH.Workspace.ChildAdded:Connect(function(o) if MH.fruitOn and MH.FRUITS_DB[o.Name] then task.wait(0.2) MH.addFruit(o) end end)
+MH.RunService.RenderStepped:Connect(function()
+if not MH.fruitOn then return end
+local root = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
 if not root then return end
-for obj, d in pairs(trackedFruits) do
-if not obj.Parent or not d.part.Parent then
+for o, d in pairs(MH.fruits) do
+if not o.Parent or not d.part.Parent then
 if d.hl then d.hl:Destroy() end
 if d.bb then d.bb:Destroy() end
-trackedFruits[obj] = nil
+MH.fruits[o] = nil
 else
-local m = math.floor((root.Position - d.part.Position).Magnitude / 3.57)
-d.lbl.Text = string.format("%s [%d м]", d.name, m)
+d.lbl.Text = string.format("%s [%d м]", d.name, math.floor((root.Position - d.part.Position).Magnitude / 3.57))
 end
 end
 end)
-createToggle(mainPage, "Fruit Tracker & ESP", false, function(state)
-fruitTrackerEnabled = state
-trackerGui.Enabled = state
-if state then
-for _, obj in ipairs(Workspace:GetChildren()) do if TARGET_FRUITS[obj.Name] then trackFruit(obj) end end
+MH.toggle(mp, "Fruit Tracker & ESP", false, function(s)
+MH.fruitOn = s
+if s then
+for _, o in ipairs(MH.Workspace:GetChildren()) do if MH.FRUITS_DB[o.Name] then MH.addFruit(o) end end
 else
-for obj, d in pairs(trackedFruits) do
+for o, d in pairs(MH.fruits) do
 if d.hl then d.hl:Destroy() end
 if d.bb then d.bb:Destroy() end
-trackedFruits[obj] = nil
+MH.fruits[o] = nil
 end
 end
-end, "fruitTrackerEnabled")
-end
+end, "fruitOn")
 -- ============================================================================
--- 4. PLAYER PAGE: NEON, SPEED, INFINITE JUMP, TRIPLE JUMP, NOCLIP, FLY, KEY TP
+-- MEOW HUB • ЕДИНЫЙ ФИНАЛЬНЫЙ СКРИПТ (ЧАСТЬ 2 ИЗ 2)
 -- ============================================================================
-do
-local playerPage = pagesByName["Player"]
-createSectionHeader(playerPage, "Appearance & Glow")
-local neonColors = {
-{Name = "Красный", Color = Color3.fromRGB(255, 0, 0)},
-{Name = "Синий", Color = Color3.fromRGB(0, 110, 255)},
-{Name = "Белый", Color = Color3.fromRGB(255, 255, 255)},
-{Name = "Фиолетовый", Color = Color3.fromRGB(170, 0, 255)},
-{Name = "Желтый", Color = Color3.fromRGB(255, 230, 0)},
-{Name = "Зеленый", Color = Color3.fromRGB(0, 255, 80)},
-{Name = "Розовый", Color = Color3.fromRGB(255, 85, 200)}
+
+-- ============================================================================
+-- 4. PLAYER PAGE: NEON, SPEED, JUMPS, NOCLIP, FLY, TP HOTKEY, SERVER PLAYERS
+-- ============================================================================
+local pp = MH.pages["Player"]
+MH.header(pp, "Appearance & Glow")
+
+MH.neonList = {
+	{Name = "Красный", Color = Color3.fromRGB(255, 0, 0)},
+	{Name = "Синий", Color = Color3.fromRGB(0, 110, 255)},
+	{Name = "Белый", Color = Color3.fromRGB(255, 255, 255)},
+	{Name = "Фиолетовый", Color = Color3.fromRGB(170, 0, 255)},
+	{Name = "Желтый", Color = Color3.fromRGB(255, 230, 0)},
+	{Name = "Зеленый", Color = Color3.fromRGB(0, 255, 80)},
+	{Name = "Розовый", Color = Color3.fromRGB(255, 85, 200)}
 }
-local playerNeonEnabled = false
-local currentPlayerNeonColor = select(2, next(neonColors)).Color
-local playerNeonHighlight = nil
-local function applyPlayerNeon(char)
-if not char then return end
-local old = char:FindFirstChild("LocalNeonHighlight")
-if old then old:Destroy() end
-playerNeonHighlight = nil
-if not playerNeonEnabled then return end
-local hl = Instance.new("Highlight", char)
-hl.Name = "LocalNeonHighlight"
-hl.Adornee = char
-hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-hl.FillTransparency = 0.4
-hl.OutlineTransparency = 0
-hl.FillColor = currentPlayerNeonColor
-hl.OutlineColor = currentPlayerNeonColor
-playerNeonHighlight = hl
+MH.pNeonOn = false
+MH.pNeonCol = select(2, next(MH.neonList)).Color
+MH.pNeonHL = nil
+
+function MH.updPlayerNeon(char)
+	if not char then return end
+	local old = char:FindFirstChild("LocalNeonHighlight")
+	if old then old:Destroy() end
+	MH.pNeonHL = nil
+	if not MH.pNeonOn then return end
+	local hl = Instance.new("Highlight", char)
+	hl.Name = "LocalNeonHighlight"
+	hl.Adornee = char
+	hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	hl.FillTransparency = 0.4
+	hl.OutlineTransparency = 0
+	hl.FillColor = MH.pNeonCol
+	hl.OutlineColor = MH.pNeonCol
+	MH.pNeonHL = hl
 end
-player.CharacterAdded:Connect(function(char) task.wait(0.2) applyPlayerNeon(char) end)
-createToggle(playerPage, "Local Neon Highlight", false, function(state)
-playerNeonEnabled = state
-if state then applyPlayerNeon(player.Character)
-elseif playerNeonHighlight then playerNeonHighlight:Destroy() playerNeonHighlight = nil end
-end, "playerNeonEnabled")
-local neonCard = Instance.new("Frame", playerPage)
-neonCard.Size = UDim2.new(1, 0, 0, 110)
-neonCard.BackgroundColor3 = currentTheme.Panel
-neonCard.BackgroundTransparency = 0.35
-addCorner(neonCard, 12)
-table.insert(panelElements, neonCard)
-local neonTitle = Instance.new("TextLabel", neonCard)
-neonTitle.Size = UDim2.new(1, -28, 0, 22)
-neonTitle.Position = UDim2.new(0, 14, 0, 8)
-neonTitle.BackgroundTransparency = 1
-neonTitle.Text = "Neon Color"
-neonTitle.Font = Enum.Font.GothamSemibold
-neonTitle.TextSize = 13
-neonTitle.TextColor3 = currentTheme.Text
-neonTitle.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, neonTitle)
-local neonHolder = Instance.new("Frame", neonCard)
-neonHolder.Size = UDim2.new(1, -28, 0, 68)
-neonHolder.Position = UDim2.new(0, 14, 0, 34)
-neonHolder.BackgroundTransparency = 1
-local neonGrid = Instance.new("UIGridLayout", neonHolder)
-neonGrid.CellSize = UDim2.new(0, 84, 0, 28)
-neonGrid.CellPadding = UDim2.new(0, 6, 0, 6)
-for idx, cData in ipairs(neonColors) do
-local cBtn = Instance.new("TextButton", neonHolder)
-cBtn.BackgroundColor3 = cData.Color
-cBtn.Text = cData.Name
-cBtn.Font = Enum.Font.GothamBold
-cBtn.TextSize = 11
-cBtn.TextColor3 = (cData.Name == "Белый" or cData.Name == "Желтый" or cData.Name == "Зеленый") and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
-addCorner(cBtn, 7)
-cBtn.MouseButton1Click:Connect(function()
-currentPlayerNeonColor = cData.Color
-configState["playerNeonIdx"] = idx
-if playerNeonHighlight then
-playerNeonHighlight.FillColor = currentPlayerNeonColor
-playerNeonHighlight.OutlineColor = currentPlayerNeonColor
+MH.player.CharacterAdded:Connect(function(c) task.wait(0.2) MH.updPlayerNeon(c) end)
+
+MH.toggle(pp, "Local Neon Highlight", false, function(s)
+	MH.pNeonOn = s
+	if s then MH.updPlayerNeon(MH.player.Character)
+	elseif MH.pNeonHL then MH.pNeonHL:Destroy() MH.pNeonHL = nil end
+end, "pNeonOn")
+
+local nCard = Instance.new("Frame", pp)
+nCard.Size = UDim2.new(1, 0, 0, 110)
+nCard.BackgroundColor3 = MH.currentTheme.Panel
+nCard.BackgroundTransparency = 0.35
+MH.corner(nCard, 12)
+table.insert(MH.panelEls, nCard)
+
+local nTit = Instance.new("TextLabel", nCard)
+nTit.Size = UDim2.new(1, -28, 0, 22)
+nTit.Position = UDim2.new(0, 14, 0, 8)
+nTit.BackgroundTransparency = 1
+nTit.Text = "Neon Color"
+nTit.Font = Enum.Font.GothamSemibold
+nTit.TextSize = 13
+nTit.TextColor3 = MH.currentTheme.Text
+nTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, nTit)
+
+local nHold = Instance.new("Frame", nCard)
+nHold.Size = UDim2.new(1, -28, 0, 68)
+nHold.Position = UDim2.new(0, 14, 0, 34)
+nHold.BackgroundTransparency = 1
+local nGrid = Instance.new("UIGridLayout", nHold)
+nGrid.CellSize = UDim2.new(0, 84, 0, 28)
+nGrid.CellPadding = UDim2.new(0, 6, 0, 6)
+
+for idx, cd in ipairs(MH.neonList) do
+	local b = Instance.new("TextButton", nHold)
+	b.BackgroundColor3 = cd.Color
+	b.Text = cd.Name
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 11
+	b.TextColor3 = (cd.Name == "Белый" or cd.Name == "Желтый" or cd.Name == "Зеленый") and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+	MH.corner(b, 7)
+	b.MouseButton1Click:Connect(function()
+		MH.pNeonCol = cd.Color
+		MH.cfgState["pNeonIdx"] = idx
+		if MH.pNeonHL then MH.pNeonHL.FillColor = cd.Color MH.pNeonHL.OutlineColor = cd.Color end
+	end)
+end
+MH.cfgGet["pNeonIdx"] = function() return MH.cfgState["pNeonIdx"] or 1 end
+MH.cfgSet["pNeonIdx"] = function(idx)
+	if MH.neonList[idx] then
+		MH.pNeonCol = MH.neonList[idx].Color
+		if MH.pNeonHL then MH.pNeonHL.FillColor = MH.pNeonCol MH.pNeonHL.OutlineColor = MH.pNeonCol end
+	end
+end
+
+MH.header(pp, "Movement & Physics")
+MH.mov = {SpdOn = false, Spd = 16, InfJ = false, TriJ = false, JCount = 0, JStamp = 0, Noclip = false, Fly = false, FlySpd = 60, BV = nil, BG = nil, TpOn = false, TpKey = "Ctrl+LMB"}
+
+MH.toggle(pp, "Custom WalkSpeed", false, function(s)
+	MH.mov.SpdOn = s
+	local hum = MH.player.Character and MH.player.Character:FindFirstChildOfClass("Humanoid")
+	if hum and not s then hum.WalkSpeed = 16 end
+end, "spdOn")
+MH.slider(pp, "WalkSpeed", 0, 1500, 16, "", function(v) MH.mov.Spd = v end, "spdVal")
+MH.toggle(pp, "Infinite Jump", false, function(s) MH.mov.InfJ = s end, "infJ")
+MH.toggle(pp, "Triple Jump", false, function(s) MH.mov.TriJ = s MH.mov.JCount = 0 end, "triJ")
+
+local function hookJumps(char)
+	if not char then return end
+	local hum = char:WaitForChild("Humanoid", 5)
+	if not hum then return end
+	MH.mov.JCount = 0
+	hum.StateChanged:Connect(function(_, ns)
+		if ns == Enum.HumanoidStateType.Landed or ns == Enum.HumanoidStateType.Running or ns == Enum.HumanoidStateType.RunningNoPhysics or ns == Enum.HumanoidStateType.Swimming or ns == Enum.HumanoidStateType.Climbing then
+			MH.mov.JCount = 0
+		elseif ns == Enum.HumanoidStateType.Jumping and (os.clock() - MH.mov.JStamp > 0.12) then
+			MH.mov.JCount = math.max(MH.mov.JCount, 1)
+		end
+	end)
+end
+if MH.player.Character then hookJumps(MH.player.Character) end
+MH.player.CharacterAdded:Connect(hookJumps)
+
+MH.UserInputService.JumpRequest:Connect(function()
+	local char = MH.player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then return end
+	local now = os.clock()
+	if now - MH.mov.JStamp < 0.14 then return end
+	if MH.mov.InfJ then
+		MH.mov.JStamp = now
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, hum.JumpPower > 0 and hum.JumpPower or 52, root.AssemblyLinearVelocity.Z)
+	elseif MH.mov.TriJ then
+		local st = hum:GetState()
+		if st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.FallingDown or st == Enum.HumanoidStateType.Jumping then
+			if MH.mov.JCount < 3 then
+				MH.mov.JStamp = now
+				MH.mov.JCount += 1
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+				root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, hum.JumpPower > 0 and hum.JumpPower or 52, root.AssemblyLinearVelocity.Z)
+			end
+		else
+			MH.mov.JStamp = now
+			MH.mov.JCount = 1
+		end
+	end
+end)
+
+MH.toggle(pp, "Noclip / Reclip", false, function(s)
+	MH.mov.Noclip = s
+	local char = MH.player.Character
+	if char and not s then
+		for _, p in ipairs(char:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end
+	end
+end, "noclip")
+
+function MH.stopFly()
+	if MH.mov.BV then MH.mov.BV:Destroy() MH.mov.BV = nil end
+	if MH.mov.BG then MH.mov.BG:Destroy() MH.mov.BG = nil end
+	local hum = MH.player.Character and MH.player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.PlatformStand = false end
+end
+
+function MH.startFly()
+	MH.stopFly()
+	local char = MH.player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return end
+	hum.PlatformStand = true
+	MH.mov.BG = Instance.new("BodyGyro", root)
+	MH.mov.BG.P = 9e4
+	MH.mov.BG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+	MH.mov.BG.CFrame = root.CFrame
+	MH.mov.BV = Instance.new("BodyVelocity", root)
+	MH.mov.BV.Velocity = Vector3.zero
+	MH.mov.BV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+end
+
+MH.toggle(pp, "Fly / Unfly", false, function(s) MH.mov.Fly = s if s then MH.startFly() else MH.stopFly() end end, "flyOn")
+MH.slider(pp, "Fly Speed", 1, 900, 60, "", function(v) MH.mov.FlySpd = v end, "flySpd")
+
+MH.header(pp, "Teleportation & Server Players")
+MH.toggle(pp, "Key Teleport", false, function(s) MH.mov.TpOn = s end, "tpOn")
+
+local tpCard = Instance.new("Frame", pp)
+tpCard.Size = UDim2.new(1, 0, 0, 74)
+tpCard.BackgroundColor3 = MH.currentTheme.Panel
+tpCard.BackgroundTransparency = 0.35
+MH.corner(tpCard, 12)
+table.insert(MH.panelEls, tpCard)
+
+local tpTit = Instance.new("TextLabel", tpCard)
+tpTit.Size = UDim2.new(1, -28, 0, 22)
+tpTit.Position = UDim2.new(0, 14, 0, 8)
+tpTit.BackgroundTransparency = 1
+tpTit.Text = "Teleport Hotkey"
+tpTit.Font = Enum.Font.GothamSemibold
+tpTit.TextSize = 13
+tpTit.TextColor3 = MH.currentTheme.Text
+tpTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, tpTit)
+
+local tpHold = Instance.new("Frame", tpCard)
+tpHold.Size = UDim2.new(1, -28, 0, 30)
+tpHold.Position = UDim2.new(0, 14, 0, 36)
+tpHold.BackgroundTransparency = 1
+local tpLay = Instance.new("UIListLayout", tpHold)
+tpLay.FillDirection = Enum.FillDirection.Horizontal
+tpLay.Padding = UDim.new(0, 8)
+
+local tpBtns = {}
+local function updTpBtns()
+	for m, b in pairs(tpBtns) do
+		local sel = (MH.mov.TpKey == m)
+		b.BackgroundColor3 = sel and MH.NEON.Purple or Color3.fromRGB(14, 13, 24)
+		b.BackgroundTransparency = sel and 0.1 or 0.35
+		b.TextColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end
+for _, m in ipairs({"Ctrl+LMB", "X", "C", "V"}) do
+	local b = Instance.new("TextButton", tpHold)
+	b.Size = UDim2.new(0, 86, 1, 0)
+	b.Text = m
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	MH.corner(b, 8)
+	tpBtns[m] = b
+	b.MouseButton1Click:Connect(function() MH.mov.TpKey = m updTpBtns() end)
+end
+updTpBtns()
+
+function MH.cursorTp()
+	if not MH.mov.TpOn then return end
+	local char = MH.player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local ml = MH.UserInputService:GetMouseLocation()
+	local ray = MH.Camera:ViewportPointToRay(ml.X, ml.Y)
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.FilterDescendantsInstances = {char}
+	local res = MH.Workspace:Raycast(ray.Origin, ray.Direction * 5000, rp)
+	local pos = res and (res.Position + Vector3.new(0, 3.2, 0)) or (ray.Origin + ray.Direction * 300)
+	char:PivotTo(CFrame.new(pos, pos + root.CFrame.LookVector))
+end
+
+MH.UserInputService.InputBegan:Connect(function(inp, gp)
+	if gp or not MH.mov.TpOn then return end
+	if MH.mov.TpKey == "Ctrl+LMB" and inp.UserInputType == Enum.UserInputType.MouseButton1 then
+		if MH.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or MH.UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then MH.cursorTp() end
+	elseif MH.mov.TpKey == "X" and inp.KeyCode == Enum.KeyCode.X then MH.cursorTp()
+elseif MH.mov.TpKey == "C" and inp.KeyCode == Enum.KeyCode.C then MH.cursorTp()
+elseif MH.mov.TpKey == "V" and inp.KeyCode == Enum.KeyCode.V then MH.cursorTp() end
+end)
+-- Online Players List (TP & View)
+MH.spectatePlr = nil
+local listCard = Instance.new("Frame", pp)
+listCard.Size = UDim2.new(1, 0, 0, 185)
+listCard.BackgroundColor3 = MH.currentTheme.Panel
+listCard.BackgroundTransparency = 0.35
+MH.corner(listCard, 12)
+table.insert(MH.panelEls, listCard)
+local lHdr = Instance.new("TextLabel", listCard)
+lHdr.Size = UDim2.new(0.6, 0, 0, 24)
+lHdr.Position = UDim2.new(0, 14, 0, 6)
+lHdr.BackgroundTransparency = 1
+lHdr.Text = "Online Players (TP / View)"
+lHdr.Font = Enum.Font.GothamSemibold
+lHdr.TextSize = 12.5
+lHdr.TextColor3 = MH.currentTheme.Text
+lHdr.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, lHdr)
+local stopViewBtn = Instance.new("TextButton", listCard)
+stopViewBtn.Size = UDim2.new(0, 92, 0, 22)
+stopViewBtn.Position = UDim2.new(1, -104, 0, 7)
+stopViewBtn.BackgroundColor3 = MH.NEON.Crimson
+stopViewBtn.Text = "Stop View"
+stopViewBtn.Font = Enum.Font.GothamBold
+stopViewBtn.TextSize = 11
+stopViewBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(stopViewBtn, 7)
+stopViewBtn.MouseButton1Click:Connect(function()
+MH.spectatePlr = nil
+local hum = MH.player.Character and MH.player.Character:FindFirstChildOfClass("Humanoid")
+if hum then MH.Camera.CameraSubject = hum end
+MH.toast("Spectate", "Returned to your character", MH.NEON.SoftBlue)
+end)
+local plrScroll = Instance.new("ScrollingFrame", listCard)
+plrScroll.Size = UDim2.new(1, -24, 1, -38)
+plrScroll.Position = UDim2.new(0, 12, 0, 32)
+plrScroll.BackgroundTransparency = 1
+plrScroll.BorderSizePixel = 0
+plrScroll.ScrollBarThickness = 2
+local pLay = Instance.new("UIListLayout", plrScroll)
+pLay.Padding = UDim.new(0, 5)
+pLay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+plrScroll.CanvasSize = UDim2.new(0, 0, 0, pLay.AbsoluteContentSize.Y + 6)
+end)
+function MH.refreshPlayers()
+for _, ch in ipairs(plrScroll:GetChildren()) do if ch:IsA("Frame") then ch:Destroy() end end
+for _, plr in ipairs(MH.Players:GetPlayers()) do
+if plr ~= MH.player then
+local row = Instance.new("Frame", plrScroll)
+row.Size = UDim2.new(1, -4, 0, 30)
+row.BackgroundColor3 = Color3.fromRGB(14, 13, 24)
+row.BackgroundTransparency = 0.35
+MH.corner(row, 8)
+local nLbl = Instance.new("TextLabel", row)
+nLbl.Size = UDim2.new(1, -116, 1, 0)
+nLbl.Position = UDim2.new(0, 10, 0, 0)
+nLbl.BackgroundTransparency = 1
+nLbl.Text = plr.DisplayName
+nLbl.Font = Enum.Font.GothamSemibold
+nLbl.TextSize = 11.5
+nLbl.TextColor3 = Color3.fromRGB(245, 242, 255)
+nLbl.TextXAlignment = Enum.TextXAlignment.Left
+local tpB = Instance.new("TextButton", row)
+tpB.Size = UDim2.new(0, 44, 0, 22)
+tpB.Position = UDim2.new(1, -96, 0.5, -11)
+tpB.BackgroundColor3 = MH.NEON.Purple
+tpB.Text = "TP"
+tpB.Font = Enum.Font.GothamBold
+tpB.TextSize = 11
+tpB.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(tpB, 6)
+tpB.MouseButton1Click:Connect(function()
+local tRoot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+if MH.player.Character and tRoot then
+MH.player.Character:PivotTo(tRoot.CFrame * CFrame.new(0, 0, 3))
+MH.toast("Teleport", "TP -> " .. plr.DisplayName, MH.NEON.Purple)
+end
+end)
+local vwB = Instance.new("TextButton", row)
+vwB.Size = UDim2.new(0, 44, 0, 22)
+vwB.Position = UDim2.new(1, -48, 0.5, -11)
+vwB.BackgroundColor3 = MH.NEON.Pink
+vwB.Text = "View"
+vwB.Font = Enum.Font.GothamBold
+vwB.TextSize = 11
+vwB.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(vwB, 6)
+vwB.MouseButton1Click:Connect(function()
+local tHum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+if tHum then
+MH.spectatePlr = plr
+MH.Camera.CameraSubject = tHum
+MH.toast("Spectate", "Viewing " .. plr.DisplayName, MH.NEON.Pink)
 end
 end)
 end
-configGetters["playerNeonIdx"] = function() return configState["playerNeonIdx"] or 1 end
-configSetters["playerNeonIdx"] = function(idx)
-if neonColors[idx] then
-currentPlayerNeonColor = neonColors[idx].Color
-if playerNeonHighlight then
-playerNeonHighlight.FillColor = currentPlayerNeonColor
-playerNeonHighlight.OutlineColor = currentPlayerNeonColor
 end
 end
+MH.refreshPlayers()
+MH.Players.PlayerAdded:Connect(MH.refreshPlayers)
+MH.Players.PlayerRemoving:Connect(function(plr)
+if MH.spectatePlr == plr then
+MH.spectatePlr = nil
+local hum = MH.player.Character and MH.player.Character:FindFirstChildOfClass("Humanoid")
+if hum then MH.Camera.CameraSubject = hum end
 end
-createSectionHeader(playerPage, "Movement & Physics")
-local customSpeedEnabled, targetWalkSpeed = false, 16
-local infJumpEnabled, tripleJumpEnabled, jumpCount, lastJumpStamp = false, false, 0, 0
-local playerNoclipEnabled, flyEnabled, flySpeed, flyBodyVelocity, flyBodyGyro = false, false, 60, nil, nil
-local clickTpEnabled, tpKeyMode = false, "Ctrl+LMB"
-createToggle(playerPage, "Custom WalkSpeed", false, function(state)
-customSpeedEnabled = state
-local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-if hum and not state then hum.WalkSpeed = 16 end
-end, "customSpeedEnabled")
-createSlider(playerPage, "WalkSpeed", 0, 1500, 16, "", function(val) targetWalkSpeed = val end, "targetWalkSpeed")
-createToggle(playerPage, "Infinite Jump", false, function(state) infJumpEnabled = state end, "infJumpEnabled")
-createToggle(playerPage, "Triple Jump", false, function(state) tripleJumpEnabled = state jumpCount = 0 end, "tripleJumpEnabled")
-local function bindJumpTracker(char)
-if not char then return end
-local hum = char:WaitForChild("Humanoid", 5)
-if not hum then return end
-jumpCount = 0
-hum.StateChanged:Connect(function(_, newState)
-if newState == Enum.HumanoidStateType.Landed or newState == Enum.HumanoidStateType.Running
-or newState == Enum.HumanoidStateType.RunningNoPhysics or newState == Enum.HumanoidStateType.Swimming
-or newState == Enum.HumanoidStateType.Climbing then
-jumpCount = 0
-elseif newState == Enum.HumanoidStateType.Jumping then
-if os.clock() - lastJumpStamp > 0.12 then jumpCount = math.max(jumpCount, 1) end
+task.defer(MH.refreshPlayers)
+end)
+MH.RunService.Stepped:Connect(function()
+local char = MH.player.Character
+if char and MH.mov.Noclip then
+for _, p in ipairs(char:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end
 end
 end)
-end
-if player.Character then bindJumpTracker(player.Character) end
-player.CharacterAdded:Connect(bindJumpTracker)
-UserInputService.JumpRequest:Connect(function()
-local char = player.Character
-local hum = char and char:FindFirstChildOfClass("Humanoid")
-local root = char and char:FindFirstChild("HumanoidRootPart")
-if not hum or not root or hum.Health <= 0 then return end
-local now = os.clock()
-if now - lastJumpStamp < 0.14 then return end
-if infJumpEnabled then
-lastJumpStamp = now
-hum:ChangeState(Enum.HumanoidStateType.Jumping)
-root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, hum.JumpPower > 0 and hum.JumpPower or 52, root.AssemblyLinearVelocity.Z)
-elseif tripleJumpEnabled then
-local st = hum:GetState()
-if st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.FallingDown or st == Enum.HumanoidStateType.Jumping then
-if jumpCount < 3 then
-lastJumpStamp = now
-jumpCount += 1
-hum:ChangeState(Enum.HumanoidStateType.Jumping)
-root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, hum.JumpPower > 0 and hum.JumpPower or 52, root.AssemblyLinearVelocity.Z)
-end
-else
-lastJumpStamp = now
-jumpCount = 1
-end
-end
-end)
-createToggle(playerPage, "Noclip / Reclip", false, function(state)
-playerNoclipEnabled = state
-local char = player.Character
-if char and not state then
-for _, part in ipairs(char:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = true end end
-end
-end, "playerNoclipEnabled")
-local function stopFly()
-if flyBodyVelocity then flyBodyVelocity:Destroy() flyBodyVelocity = nil end
-if flyBodyGyro then flyBodyGyro:Destroy() flyBodyGyro = nil end
-local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-if hum then hum.PlatformStand = false end
-end
-local function startFly()
-stopFly()
-local char = player.Character
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local hum = char and char:FindFirstChildOfClass("Humanoid")
-if not root or not hum then return end
-hum.PlatformStand = true
-flyBodyGyro = Instance.new("BodyGyro", root)
-flyBodyGyro.P = 9e4
-flyBodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-flyBodyGyro.CFrame = root.CFrame
-flyBodyVelocity = Instance.new("BodyVelocity", root)
-flyBodyVelocity.Velocity = Vector3.zero
-flyBodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-end
-createToggle(playerPage, "Fly / Unfly", false, function(state) flyEnabled = state if state then startFly() else stopFly() end end, "flyEnabled")
-createSlider(playerPage, "Fly Speed", 1, 900, 60, "", function(val) flySpeed = val end, "flySpeed")
-createSectionHeader(playerPage, "Teleportation")
-createToggle(playerPage, "Key Teleport", false, function(state) clickTpEnabled = state end, "clickTpEnabled")
-local tpModeCard = Instance.new("Frame", playerPage)
-tpModeCard.Size = UDim2.new(1, 0, 0, 74)
-tpModeCard.BackgroundColor3 = currentTheme.Panel
-tpModeCard.BackgroundTransparency = 0.35
-addCorner(tpModeCard, 12)
-table.insert(panelElements, tpModeCard)
-local tpModeTitle = Instance.new("TextLabel", tpModeCard)
-tpModeTitle.Size = UDim2.new(1, -28, 0, 22)
-tpModeTitle.Position = UDim2.new(0, 14, 0, 8)
-tpModeTitle.BackgroundTransparency = 1
-tpModeTitle.Text = "Teleport Hotkey"
-tpModeTitle.Font = Enum.Font.GothamSemibold
-tpModeTitle.TextSize = 13
-tpModeTitle.TextColor3 = currentTheme.Text
-tpModeTitle.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, tpModeTitle)
-local tpBtnHolder = Instance.new("Frame", tpModeCard)
-tpBtnHolder.Size = UDim2.new(1, -28, 0, 30)
-tpBtnHolder.Position = UDim2.new(0, 14, 0, 36)
-tpBtnHolder.BackgroundTransparency = 1
-local tpBtnLayout = Instance.new("UIListLayout", tpBtnHolder)
-tpBtnLayout.FillDirection = Enum.FillDirection.Horizontal
-tpBtnLayout.Padding = UDim.new(0, 8)
-local tpModeButtons = {}
-local function updateTpModeButtons()
-for modeName, btn in pairs(tpModeButtons) do
-local isSel = (tpKeyMode == modeName)
-btn.BackgroundColor3 = isSel and NEON.Purple or Color3.fromRGB(14, 13, 24)
-btn.BackgroundTransparency = isSel and 0.1 or 0.35
-btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-end
-end
-for _, modeName in ipairs({"Ctrl+LMB", "X", "C", "V"}) do
-local mBtn = Instance.new("TextButton", tpBtnHolder)
-mBtn.Size = UDim2.new(0, 86, 1, 0)
-mBtn.Text = modeName
-mBtn.Font = Enum.Font.GothamBold
-mBtn.TextSize = 12
-addCorner(mBtn, 8)
-tpModeButtons[modeName] = mBtn
-mBtn.MouseButton1Click:Connect(function() tpKeyMode = modeName configState["tpKeyMode"] = tpKeyMode updateTpModeButtons() end)
-end
-updateTpModeButtons()
-configGetters["tpKeyMode"] = function() return tpKeyMode end
-configSetters["tpKeyMode"] = function(v) if tpModeButtons[v] then tpKeyMode = v updateTpModeButtons() end end
-local function teleportToCursor()
-if not clickTpEnabled then return end
-local char = player.Character
-local root = char and char:FindFirstChild("HumanoidRootPart")
-if not root then return end
-local mouseLocation = UserInputService:GetMouseLocation()
-local unitRay = Camera:ViewportPointToRay(mouseLocation.X, mouseLocation.Y)
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Exclude
-rayParams.FilterDescendantsInstances = {char}
-local result = Workspace:Raycast(unitRay.Origin, unitRay.Direction * 5000, rayParams)
-local targetPos = result and (result.Position + Vector3.new(0, 3.2, 0)) or (unitRay.Origin + unitRay.Direction * 300)
-char:PivotTo(CFrame.new(targetPos, targetPos + root.CFrame.LookVector))
-end
-UserInputService.InputBegan:Connect(function(input, gp)
-if gp or not clickTpEnabled then return end
-if tpKeyMode == "Ctrl+LMB" and input.UserInputType == Enum.UserInputType.MouseButton1 then
-if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then teleportToCursor() end
-elseif tpKeyMode == "X" and input.KeyCode == Enum.KeyCode.X then teleportToCursor()
-elseif tpKeyMode == "C" and input.KeyCode == Enum.KeyCode.C then teleportToCursor()
-elseif tpKeyMode == "V" and input.KeyCode == Enum.KeyCode.V then teleportToCursor() end
-end)
-RunService.Stepped:Connect(function()
-local char = player.Character
-if char and playerNoclipEnabled then
-for _, part in ipairs(char:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end
-end
-end)
-RunService.RenderStepped:Connect(function()
-local char = player.Character
+MH.RunService.RenderStepped:Connect(function()
+local char = MH.player.Character
 if not char then return end
 local hum = char:FindFirstChildOfClass("Humanoid")
 local root = char:FindFirstChild("HumanoidRootPart")
-if customSpeedEnabled and hum and hum.Health > 0 then hum.WalkSpeed = targetWalkSpeed end
-if flyEnabled and root and hum and hum.Health > 0 then
-if not flyBodyVelocity or not flyBodyGyro or not flyBodyVelocity.Parent then startFly() end
-local camCF = Camera.CFrame
-local moveDir = Vector3.zero
-if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += camCF.LookVector end
-if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= camCF.LookVector end
-if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= camCF.RightVector end
-if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += camCF.RightVector end
-if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0, 1, 0) end
-if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir -= Vector3.new(0, 1, 0) end
-if moveDir.Magnitude > 0 then moveDir = moveDir.Unit end
-flyBodyGyro.CFrame = camCF
-flyBodyVelocity.Velocity = moveDir * flySpeed
+if MH.mov.SpdOn and hum and hum.Health > 0 then hum.WalkSpeed = MH.mov.Spd end
+if MH.mov.Fly and root and hum and hum.Health > 0 then
+if not MH.mov.BV or not MH.mov.BG or not MH.mov.BV.Parent then MH.startFly() end
+local cf = MH.Camera.CFrame
+local dir = Vector3.zero
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cf.LookVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cf.LookVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cf.RightVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cf.RightVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0, 1, 0) end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir -= Vector3.new(0, 1, 0) end
+if dir.Magnitude > 0 then dir = dir.Unit end
+MH.mov.BG.CFrame = cf
+MH.mov.BV.Velocity = dir * MH.mov.FlySpd
 end
 end)
-player.CharacterAdded:Connect(function() if flyEnabled then task.wait(0.2) startFly() end end)
-end
+MH.player.CharacterAdded:Connect(function() if MH.mov.Fly then task.wait(0.2) MH.startFly() end end)
 -- ============================================================================
--- 5. VISUALS PAGE: ENTITY ESP + 12 ЦВЕТОВ
+-- 5. VISUALS PAGE: ENTITY ESP + 12 ЦВЕТОВ + NO FOG/SHADOWS + SKY VIBE + TRACERS
 -- ============================================================================
-do
-local visualsPage = pagesByName["Visuals"]
-createSectionHeader(visualsPage, "Stylized Entity ESP")
-local espStorage = Instance.new("Folder", playerGui)
-espStorage.Name = "MeowESPStorage"
-local espConfig = {
-Enabled = false, Players = true, Enemies = true, NPCs = true,
-PlayerColor = NEON.Pink, EnemyColor = NEON.Purple, NPCColor = Color3.fromRGB(95, 180, 255),
-MaxDistance = 1500, ThroughWalls = true, ShowHP = true, ShowName = true, ShowDistance = true
-}
-local espPalette = {
+local vp = MH.pages["Visuals"]
+MH.header(vp, "Stylized Entity ESP")
+MH.espStore = Instance.new("Folder", MH.playerGui)
+MH.espStore.Name = "MeowESPStorage"
+MH.esp = {On = false, Plr = true, Enm = true, Npc = true, PlrCol = MH.NEON.Pink, EnmCol = MH.NEON.Purple, NpcCol = Color3.fromRGB(95, 180, 255), Dist = 1500, Walls = true, HP = true, Name = true, ShowD = true, Entries = {}}
+MH.espPalette = {
 {Name = "Pink", Color = Color3.fromRGB(255, 110, 200)}, {Name = "Purple", Color = Color3.fromRGB(165, 95, 255)},
 {Name = "Blue", Color = Color3.fromRGB(80, 170, 255)}, {Name = "Cyan", Color = Color3.fromRGB(50, 245, 230)},
 {Name = "Mint", Color = Color3.fromRGB(70, 255, 155)}, {Name = "Lime", Color = Color3.fromRGB(175, 255, 65)},
@@ -1209,40 +1313,39 @@ local espPalette = {
 {Name = "Red", Color = Color3.fromRGB(255, 55, 75)}, {Name = "Crimson", Color = Color3.fromRGB(205, 25, 90)},
 {Name = "White", Color = Color3.fromRGB(248, 245, 255)}, {Name = "Black", Color = Color3.fromRGB(22, 18, 34)}
 }
-local espEntries = {}
-local function classifyEntity(model)
-if not model or not model:IsA("Model") or model == player.Character then return nil end
-local hum = model:FindFirstChildOfClass("Humanoid")
-local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+function MH.classifyModel(m)
+if not m or not m:IsA("Model") or m == MH.player.Character then return nil end
+local hum = m:FindFirstChildOfClass("Humanoid")
+local root = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 if not hum or not root or hum.Health <= 0 then return nil end
-local ownerPlr = Players:GetPlayerFromCharacter(model)
-if ownerPlr then return (ownerPlr ~= player) and "Players" or nil, ownerPlr end
-local lowerName = model.Name:lower()
-local pName = model.Parent and model.Parent.Name:lower() or ""
-if pName == "enemies" or pName == "bots" or lowerName:find("enemy") or lowerName:find("bot") or lowerName:find("bandit") or lowerName:find("boss") or lowerName:find("pirate") or lowerName:find("marine") then
-return "Enemies", nil
+local op = MH.Players:GetPlayerFromCharacter(m)
+if op then return (op ~= MH.player) and "Players" or nil end
+local ln = m.Name:lower()
+local pn = m.Parent and m.Parent.Name:lower() or ""
+if pn == "enemies" or pn == "bots" or ln:find("enemy") or ln:find("bot") or ln:find("bandit") or ln:find("boss") or ln:find("pirate") or ln:find("marine") then
+return "Enemies"
 end
-return "NPCs", nil
+return "NPCs"
 end
-local function removeEspEntry(model)
-local entry = espEntries[model]
-if entry then
-if entry.highlight then entry.highlight:Destroy() end
-if entry.billboard then entry.billboard:Destroy() end
-espEntries[model] = nil
+function MH.delEsp(m)
+local e = MH.esp.Entries[m]
+if e then
+if e.hl then e.hl:Destroy() end
+if e.bb then e.bb:Destroy() end
+MH.esp.Entries[m] = nil
 end
 end
-local function createEspEntry(model)
-if espEntries[model] then return end
-local cat, ownerPlr = classifyEntity(model)
+function MH.addEsp(m)
+if MH.esp.Entries[m] then return end
+local cat = MH.classifyModel(m)
 if not cat then return end
-local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+local root = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso") or m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 if not root then return end
-local hl = Instance.new("Highlight", espStorage)
-hl.Adornee = model
+local hl = Instance.new("Highlight", MH.espStore)
+hl.Adornee = m
 hl.FillTransparency = 0.65
 hl.OutlineTransparency = 0
-local bb = Instance.new("BillboardGui", espStorage)
+local bb = Instance.new("BillboardGui", MH.espStore)
 bb.Adornee = root
 bb.Size = UDim2.new(0, 172, 0, 42)
 bb.StudsOffset = Vector3.new(0, 3.2, 0)
@@ -1252,283 +1355,671 @@ local card = Instance.new("Frame", bb)
 card.Size = UDim2.new(1, 0, 1, 0)
 card.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
 card.BackgroundTransparency = 0.22
-addCorner(card, 8)
-local stroke = Instance.new("UIStroke", card)
-stroke.Thickness = 1.2
-local topRow = Instance.new("TextLabel", card)
-topRow.Size = UDim2.new(1, -12, 0, 16)
-topRow.Position = UDim2.new(0, 8, 0, 4)
-topRow.BackgroundTransparency = 1
-topRow.Font = Enum.Font.GothamBold
-topRow.TextSize = 11
-topRow.TextColor3 = Color3.fromRGB(248, 245, 255)
-topRow.TextXAlignment = Enum.TextXAlignment.Left
-local subRow = Instance.new("TextLabel", card)
-subRow.Size = UDim2.new(1, -12, 0, 13)
-subRow.Position = UDim2.new(0, 8, 0, 21)
-subRow.BackgroundTransparency = 1
-subRow.Font = Enum.Font.GothamSemibold
-subRow.TextSize = 10
-subRow.TextXAlignment = Enum.TextXAlignment.Left
-espEntries[model] = {category = cat, ownerPlayer = ownerPlr, highlight = hl, billboard = bb, stroke = stroke, topRow = topRow, subRow = subRow, root = root}
+MH.corner(card, 8)
+local st = Instance.new("UIStroke", card)
+st.Thickness = 1.2
+local r1 = Instance.new("TextLabel", card)
+r1.Size = UDim2.new(1, -12, 0, 16)
+r1.Position = UDim2.new(0, 8, 0, 4)
+r1.BackgroundTransparency = 1
+r1.Font = Enum.Font.GothamBold
+r1.TextSize = 11
+r1.TextColor3 = Color3.fromRGB(248, 245, 255)
+r1.TextXAlignment = Enum.TextXAlignment.Left
+local r2 = Instance.new("TextLabel", card)
+r2.Size = UDim2.new(1, -12, 0, 13)
+r2.Position = UDim2.new(0, 8, 0, 21)
+r2.BackgroundTransparency = 1
+r2.Font = Enum.Font.GothamSemibold
+r2.TextSize = 10
+r2.TextXAlignment = Enum.TextXAlignment.Left
+MH.esp.Entries[m] = {cat = cat, hl = hl, bb = bb, st = st, r1 = r1, r2 = r2, root = root}
 end
-local function scanAllEntities()
-for _, plr in ipairs(Players:GetPlayers()) do if plr ~= player and plr.Character then createEspEntry(plr.Character) end end
-for _, obj in ipairs(Workspace:GetDescendants()) do if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then createEspEntry(obj) end end
+function MH.scanEsp()
+for _, p in ipairs(MH.Players:GetPlayers()) do if p ~= MH.player and p.Character then MH.addEsp(p.Character) end end
+for _, o in ipairs(MH.Workspace:GetDescendants()) do if o:IsA("Model") and o:FindFirstChildOfClass("Humanoid") then MH.addEsp(o) end end
 end
-createToggle(visualsPage, "Enable Entity ESP", false, function(state)
-espConfig.Enabled = state
-if state then scanAllEntities() else for m, _ in pairs(espEntries) do removeEspEntry(m) end end
-end, "espEnabled")
-createToggle(visualsPage, "ESP: Players", true, function(s) espConfig.Players = s end, "espPlayers")
-createToggle(visualsPage, "ESP: Enemies / Bots", true, function(s) espConfig.Enemies = s end, "espEnemies")
-createToggle(visualsPage, "ESP: NPCs", true, function(s) espConfig.NPCs = s end, "espNPCs")
-createToggle(visualsPage, "See Through Walls", true, function(s) espConfig.ThroughWalls = s end, "espWalls")
-createToggle(visualsPage, "Show Name", true, function(s) espConfig.ShowName = s end, "espName")
-createToggle(visualsPage, "Show HP", true, function(s) espConfig.ShowHP = s end, "espHP")
-createToggle(visualsPage, "Show Distance", true, function(s) espConfig.ShowDistance = s end, "espDist")
-createSlider(visualsPage, "ESP Max Distance", 50, 5000, 1500, "m", function(val) espConfig.MaxDistance = val end, "espMaxDist")
-local function createEspColorPicker(titleText, getColorFn, setColorFn, cfgKey)
-local card = Instance.new("Frame", visualsPage)
+MH.toggle(vp, "Enable Entity ESP", false, function(s) MH.esp.On = s if s then MH.scanEsp() else for m, _ in pairs(MH.esp.Entries) do MH.delEsp(m) end end end, "espOn")
+MH.toggle(vp, "ESP: Players", true, function(s) MH.esp.Plr = s end, "espPlr")
+MH.toggle(vp, "ESP: Enemies / Bots", true, function(s) MH.esp.Enm = s end, "espEnm")
+MH.toggle(vp, "ESP: NPCs", true, function(s) MH.esp.Npc = s end, "espNpc")
+MH.toggle(vp, "See Through Walls", true, function(s) MH.esp.Walls = s end, "espWalls")
+MH.toggle(vp, "Show Name", true, function(s) MH.esp.Name = s end, "espName")
+MH.toggle(vp, "Show HP", true, function(s) MH.esp.HP = s end, "espHP")
+MH.toggle(vp, "Show Distance", true, function(s) MH.esp.ShowD = s end, "espDist")
+MH.slider(vp, "ESP Max Distance", 50, 5000, 1500, "m", function(v) MH.esp.Dist = v end, "espMax")
+local function addColorPicker(title, setFn)
+local card = Instance.new("Frame", vp)
 card.Size = UDim2.new(1, 0, 0, 96)
-card.BackgroundColor3 = currentTheme.Panel
+card.BackgroundColor3 = MH.currentTheme.Panel
 card.BackgroundTransparency = 0.35
-addCorner(card, 12)
-table.insert(panelElements, card)
-local titleLbl = Instance.new("TextLabel", card)
-titleLbl.Size = UDim2.new(0.7, 0, 0, 22)
-titleLbl.Position = UDim2.new(0, 14, 0, 8)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Text = titleText
-titleLbl.Font = Enum.Font.GothamSemibold
-titleLbl.TextSize = 13
-titleLbl.TextColor3 = currentTheme.Text
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, titleLbl)
-local holder = Instance.new("Frame", card)
-holder.Size = UDim2.new(1, -28, 0, 54)
-holder.Position = UDim2.new(0, 14, 0, 34)
-holder.BackgroundTransparency = 1
-local grid = Instance.new("UIGridLayout", holder)
+MH.corner(card, 12)
+table.insert(MH.panelEls, card)
+local tit = Instance.new("TextLabel", card)
+tit.Size = UDim2.new(0.7, 0, 0, 22)
+tit.Position = UDim2.new(0, 14, 0, 8)
+tit.BackgroundTransparency = 1
+tit.Text = title
+tit.Font = Enum.Font.GothamSemibold
+tit.TextSize = 13
+tit.TextColor3 = MH.currentTheme.Text
+tit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, tit)
+local hold = Instance.new("Frame", card)
+hold.Size = UDim2.new(1, -28, 0, 54)
+hold.Position = UDim2.new(0, 14, 0, 34)
+hold.BackgroundTransparency = 1
+local grid = Instance.new("UIGridLayout", hold)
 grid.CellSize = UDim2.new(0, 58, 0, 24)
-grid.CellPadding = UDim.new(0, 5, 0, 5)
-for idx, item in ipairs(espPalette) do
-local btn = Instance.new("TextButton", holder)
-btn.BackgroundColor3 = item.Color
-btn.Text = item.Name
-btn.Font = Enum.Font.GothamBold
-btn.TextSize = 10
-btn.TextColor3 = (item.Name == "White" or item.Name == "Cyan" or item.Name == "Mint" or item.Name == "Lime" or item.Name == "Yellow") and Color3.fromRGB(18, 14, 28) or Color3.fromRGB(255, 255, 255)
-addCorner(btn, 6)
-btn.MouseButton1Click:Connect(function() setColorFn(item.Color) if cfgKey then configState[cfgKey] = idx end end)
+grid.CellPadding = UDim2.new(0, 5, 0, 5)
+for _, it in ipairs(MH.espPalette) do
+local b = Instance.new("TextButton", hold)
+b.BackgroundColor3 = it.Color
+b.Text = it.Name
+b.Font = Enum.Font.GothamBold
+b.TextSize = 10
+b.TextColor3 = (it.Name == "White" or it.Name == "Cyan" or it.Name == "Mint" or it.Name == "Lime" or it.Name == "Yellow") and Color3.fromRGB(18, 14, 28) or Color3.fromRGB(255, 255, 255)
+MH.corner(b, 6)
+b.MouseButton1Click:Connect(function() setFn(it.Color) end)
 end
 end
-createEspColorPicker("Players ESP Color (12 Colors)", function() return espConfig.PlayerColor end, function(c) espConfig.PlayerColor = c end, "espPlrCol")
-createEspColorPicker("Enemies / Bots ESP Color (12 Colors)", function() return espConfig.EnemyColor end, function(c) espConfig.EnemyColor = c end, "espEnmCol")
-createEspColorPicker("NPCs ESP Color (12 Colors)", function() return espConfig.NPCColor end, function(c) espConfig.NPCColor = c end, "espNpcCol")
-local lastScan = 0
-RunService.RenderStepped:Connect(function()
-if not espConfig.Enabled then return end
-if os.clock() - lastScan > 1.5 then lastScan = os.clock() scanAllEntities() end
-local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-for model, entry in pairs(espEntries) do
-local hum = model and model.Parent and model:FindFirstChildOfClass("Humanoid")
-local root = entry.root
-if not model or not model.Parent or not hum or hum.Health <= 0 or not root or not root.Parent then
-removeEspEntry(model)
+addColorPicker("Players ESP Color (12 Colors)", function(c) MH.esp.PlrCol = c end)
+addColorPicker("Enemies / Bots ESP Color (12 Colors)", function(c) MH.esp.EnmCol = c end)
+addColorPicker("NPCs ESP Color (12 Colors)", function(c) MH.esp.NpcCol = c end)
+-- No Fog, No Shadows & Sky Vibe (6 цветов неба)
+MH.header(vp, "Atmosphere, No Fog & Sky Vibe")
+MH.world = {FogEnd = MH.Lighting.FogEnd, FogStart = MH.Lighting.FogStart, FogCol = MH.Lighting.FogColor, Shadows = MH.Lighting.GlobalShadows, Amb = MH.Lighting.Ambient, Out = MH.Lighting.OutdoorAmbient, NoFog = false, CC = nil}
+MH.toggle(vp, "No Fog, No Shadows & Max Render", false, function(s)
+MH.world.NoFog = s
+if s then
+MH.Lighting.FogEnd = 10000000
+MH.Lighting.FogStart = 9999999
+MH.Lighting.GlobalShadows = false
+pcall(function() MH.Workspace.StreamingEnabled = false MH.player.CameraMaxZoomDistance = 100000 end)
+for _, d in ipairs(MH.Lighting:GetChildren()) do
+if d:IsA("Atmosphere") then d:SetAttribute("OrigDensity", d.Density) d.Density = 0 d.Haze = 0 end
+end
 else
-local cat = entry.category
-local catOk = (cat == "Players" and espConfig.Players) or (cat == "Enemies" and espConfig.Enemies) or (cat == "NPCs" and espConfig.NPCs)
-local distM = myRoot and math.floor((myRoot.Position - root.Position).Magnitude / 3.57) or 0
-local active = catOk and (distM <= espConfig.MaxDistance)
-entry.highlight.Enabled = active
-entry.billboard.Enabled = active
-if active then
-local col = (cat == "Players" and espConfig.PlayerColor) or (cat == "Enemies" and espConfig.EnemyColor) or espConfig.NPCColor
-entry.highlight.FillColor = col
-entry.highlight.OutlineColor = col
-entry.highlight.DepthMode = espConfig.ThroughWalls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
-entry.stroke.Color = col
-entry.topRow.Visible = espConfig.ShowName
-entry.topRow.Text = string.format("[%s] %s", cat == "Players" and "PLR" or (cat == "Enemies" and "BOT" or "NPC"), model.Name)
-local parts = {}
-if espConfig.ShowHP then table.insert(parts, string.format("%d/%d HP", math.ceil(hum.Health), math.ceil(hum.MaxHealth))) end
-if espConfig.ShowDistance then table.insert(parts, string.format("%dм", distM)) end
-entry.subRow.TextColor3 = col
-entry.subRow.Text = table.concat(parts, " • ")
+MH.Lighting.FogEnd = MH.world.FogEnd
+MH.Lighting.FogStart = MH.world.FogStart
+MH.Lighting.GlobalShadows = MH.world.Shadows
+for _, d in ipairs(MH.Lighting:GetChildren()) do
+if d:IsA("Atmosphere") and d:GetAttribute("OrigDensity") then d.Density = d:GetAttribute("OrigDensity") end
+end
+end
+end, "noFog")
+MH.skyList = {
+{Name = "Default", Amb = MH.world.Amb, Out = MH.world.Out, Fog = MH.world.FogCol, Tint = Color3.fromRGB(255, 255, 255), Sat = 0},
+{Name = "Cyber Pink", Amb = Color3.fromRGB(145, 70, 140), Out = Color3.fromRGB(190, 95, 175), Fog = Color3.fromRGB(220, 110, 195), Tint = Color3.fromRGB(255, 210, 245), Sat = 0.15},
+{Name = "Deep Violet", Amb = Color3.fromRGB(90, 65, 165), Out = Color3.fromRGB(125, 90, 215), Fog = Color3.fromRGB(130, 85, 225), Tint = Color3.fromRGB(225, 210, 255), Sat = 0.15},
+{Name = "Midnight Blue", Amb = Color3.fromRGB(55, 95, 165), Out = Color3.fromRGB(80, 135, 220), Fog = Color3.fromRGB(75, 130, 225), Tint = Color3.fromRGB(205, 230, 255), Sat = 0.12},
+{Name = "Sunset Gold", Amb = Color3.fromRGB(165, 105, 65), Out = Color3.fromRGB(225, 145, 85), Fog = Color3.fromRGB(245, 160, 95), Tint = Color3.fromRGB(255, 230, 200), Sat = 0.15},
+{Name = "Crimson Night", Amb = Color3.fromRGB(145, 45, 65), Out = Color3.fromRGB(195, 60, 85), Fog = Color3.fromRGB(200, 55, 80), Tint = Color3.fromRGB(255, 205, 215), Sat = 0.15}
+}
+local skyCard = Instance.new("Frame", vp)
+skyCard.Size = UDim2.new(1, 0, 0, 96)
+skyCard.BackgroundColor3 = MH.currentTheme.Panel
+skyCard.BackgroundTransparency = 0.35
+MH.corner(skyCard, 12)
+table.insert(MH.panelEls, skyCard)
+local skyTit = Instance.new("TextLabel", skyCard)
+skyTit.Size = UDim2.new(1, -28, 0, 22)
+skyTit.Position = UDim2.new(0, 14, 0, 8)
+skyTit.BackgroundTransparency = 1
+skyTit.Text = "Sky, Fog & Shadows Vibe"
+skyTit.Font = Enum.Font.GothamSemibold
+skyTit.TextSize = 13
+skyTit.TextColor3 = MH.currentTheme.Text
+skyTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, skyTit)
+local skyHold = Instance.new("Frame", skyCard)
+skyHold.Size = UDim2.new(1, -28, 0, 54)
+skyHold.Position = UDim2.new(0, 14, 0, 34)
+skyHold.BackgroundTransparency = 1
+local skyGrid = Instance.new("UIGridLayout", skyHold)
+skyGrid.CellSize = UDim2.new(0, 118, 0, 24)
+skyGrid.CellPadding = UDim2.new(0, 6, 0, 5)
+for idx, sd in ipairs(MH.skyList) do
+local b = Instance.new("TextButton", skyHold)
+b.BackgroundColor3 = (idx == 1) and Color3.fromRGB(32, 30, 48) or sd.Out
+b.Text = sd.Name
+b.Font = Enum.Font.GothamBold
+b.TextSize = 11
+b.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(b, 7)
+b.MouseButton1Click:Connect(function()
+if idx == 1 then
+MH.Lighting.Ambient = MH.world.Amb
+MH.Lighting.OutdoorAmbient = MH.world.Out
+if not MH.world.NoFog then MH.Lighting.FogColor = MH.world.FogCol end
+if MH.world.CC then MH.world.CC:Destroy() MH.world.CC = nil end
+else
+MH.Lighting.Ambient = sd.Amb
+MH.Lighting.OutdoorAmbient = sd.Out
+if not MH.world.NoFog then MH.Lighting.FogColor = sd.Fog end
+if not MH.world.CC or not MH.world.CC.Parent then
+MH.world.CC = MH.Lighting:FindFirstChild("MeowAtmosphereCC") or Instance.new("ColorCorrectionEffect", MH.Lighting)
+MH.world.CC.Name = "MeowAtmosphereCC"
+end
+MH.world.CC.TintColor = sd.Tint
+MH.world.CC.Saturation = sd.Sat
+end
+MH.toast("Sky Vibe", "Theme: " .. sd.Name, sd.Out)
+end)
+end
+-- Neon Tracers
+MH.header(vp, "Neon Tracers (Snaplines)")
+MH.tracers = {On = false, Dist = 1500, Lines = {}}
+MH.toggle(vp, "Enable Player Tracers", false, function(s) MH.tracers.On = s if not s then for _, ln in pairs(MH.tracers.Lines) do ln.Visible = false end end end)
+MH.slider(vp, "Tracers Max Distance", 100, 5000, 1500, "m", function(v) MH.tracers.Dist = v end)
+MH.lastScan = 0
+MH.RunService.RenderStepped:Connect(function()
+if MH.world.NoFog and MH.Lighting.FogEnd < 9000000 then
+MH.Lighting.FogEnd = 10000000
+MH.Lighting.GlobalShadows = false
+end
+if MH.esp.On then
+if os.clock() - MH.lastScan > 1.5 then MH.lastScan = os.clock() MH.scanEsp() end
+local myRoot = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+for m, e in pairs(MH.esp.Entries) do
+local hum = m and m.Parent and m:FindFirstChildOfClass("Humanoid")
+local root = e.root
+if not m or not m.Parent or not hum or hum.Health <= 0 or not root or not root.Parent then
+MH.delEsp(m)
+else
+local cat = e.cat
+local okCat = (cat == "Players" and MH.esp.Plr) or (cat == "Enemies" and MH.esp.Enm) or (cat == "NPCs" and MH.esp.Npc)
+local dM = myRoot and math.floor((myRoot.Position - root.Position).Magnitude / 3.57) or 0
+local act = okCat and (dM <= MH.esp.Dist)
+e.hl.Enabled = act
+e.bb.Enabled = act
+if act then
+local col = (cat == "Players" and MH.esp.PlrCol) or (cat == "Enemies" and MH.esp.EnmCol) or MH.esp.NpcCol
+e.hl.FillColor = col
+e.hl.OutlineColor = col
+e.hl.DepthMode = MH.esp.Walls and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+e.st.Color = col
+e.r1.Visible = MH.esp.Name
+e.r1.Text = string.format("[%s] %s", cat == "Players" and "PLR" or (cat == "Enemies" and "BOT" or "NPC"), m.Name)
+local pts = {}
+if MH.esp.HP then table.insert(pts, string.format("%d/%d HP", math.ceil(hum.Health), math.ceil(hum.MaxHealth))) end
+if MH.esp.ShowD then table.insert(pts, string.format("%dм", dM)) end
+e.r2.TextColor3 = col
+e.r2.Text = table.concat(pts, " • ")
+end
+end
+end
+end
+if MH.tracers.On then
+local sz = MH.Camera.ViewportSize
+local orig = Vector2.new(sz.X * 0.5, sz.Y - 12)
+local myRoot = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+for plr, ln in pairs(MH.tracers.Lines) do if not plr.Parent then ln:Destroy() MH.tracers.Lines[plr] = nil end end
+for _, plr in ipairs(MH.Players:GetPlayers()) do
+if plr ~= MH.player then
+local ln = MH.tracers.Lines[plr]
+if not ln then
+ln = Instance.new("Frame", MH.overlayGui)
+ln.AnchorPoint = Vector2.new(0.5, 0.5)
+ln.BackgroundColor3 = MH.NEON.Pink
+ln.BackgroundTransparency = 0.25
+ln.BorderSizePixel = 0
+MH.tracers.Lines[plr] = ln
+end
+local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+if root and hum and hum.Health > 0 then
+local dM = myRoot and ((myRoot.Position - root.Position).Magnitude / 3.57) or 0
+local sp, onScr = MH.Camera:WorldToViewportPoint(root.Position)
+if onScr and dM <= MH.tracers.Dist then
+local t2 = Vector2.new(sp.X, sp.Y)
+local diff = t2 - orig
+ln.Visible = true
+ln.Size = UDim2.new(0, diff.Magnitude, 0, 1.5)
+ln.Position = UDim2.new(0, (orig.X + t2.X) * 0.5, 0, (orig.Y + t2.Y) * 0.5)
+ln.Rotation = math.deg(math.atan2(diff.Y, diff.X))
+else
+ln.Visible = false
+end
+else
+ln.Visible = false
+end
+end
+end
+end
+end)
+-- ============================================================================
+-- 6. RANDOM PAGE: ПАУЧЬЕ ЧУТЬЁ (PREDICT / AFTERIMAGE) + COMBAT FX + TRAIL
+-- ============================================================================
+local rp = MH.pages["Random"]
+MH.header(rp, "Spider-Sense • PvP Ghost Silhouettes")
+MH.sense = {On = false, Mode = "Predict", Radius = 450, Folder = Instance.new("Folder", MH.Workspace)}
+MH.sense.Folder.Name = "MeowSpiderSenseGhosts"
+function MH.spawnGhost(char, targetCF, colMain, colOut, life)
+if not char or not targetCF then return end
+local root = char:FindFirstChild("HumanoidRootPart")
+if not root then return end
+local mdl = Instance.new("Model")
+local off = root.CFrame:ToObjectSpace(targetCF)
+for _, p in ipairs(char:GetChildren()) do
+if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" and p.Transparency < 0.95 then
+local cl = Instance.new("Part", mdl)
+cl.Size = p.Size
+cl.CFrame = p.CFrame * off
+cl.Anchored = true
+cl.CanCollide = false
+cl.CanQuery = false
+cl.Material = Enum.Material.Neon
+cl.Color = colMain
+cl.Transparency = 0.58
+end
+end
+if #mdl:GetChildren() == 0 then mdl:Destroy() return end
+local hl = Instance.new("Highlight", mdl)
+hl.Adornee = mdl
+hl.FillColor = colMain
+hl.OutlineColor = colOut
+hl.FillTransparency = 0.55
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+mdl.Parent = MH.sense.Folder
+task.spawn(function()
+MH.TweenService:Create(hl, TweenInfo.new(life), {FillTransparency = 1, OutlineTransparency = 1}):Play()
+for _, cp in ipairs(mdl:GetChildren()) do
+if cp:IsA("BasePart") then MH.TweenService:Create(cp, TweenInfo.new(life), {Transparency = 1}):Play() end
+end
+task.wait(life + 0.05)
+if mdl then mdl:Destroy() end
+end)
+end
+MH.toggle(rp, "Spider-Sense Silhouettes", false, function(s) MH.sense.On = s if not s then MH.sense.Folder:ClearAllChildren() end end)
+local sCard = Instance.new("Frame", rp)
+sCard.Size = UDim2.new(1, 0, 0, 74)
+sCard.BackgroundColor3 = MH.currentTheme.Panel
+sCard.BackgroundTransparency = 0.35
+MH.corner(sCard, 12)
+table.insert(MH.panelEls, sCard)
+local sTit = Instance.new("TextLabel", sCard)
+sTit.Size = UDim2.new(1, -28, 0, 22)
+sTit.Position = UDim2.new(0, 14, 0, 8)
+sTit.BackgroundTransparency = 1
+sTit.Text = "Spider-Sense Mode"
+sTit.Font = Enum.Font.GothamSemibold
+sTit.TextSize = 13
+sTit.TextColor3 = MH.currentTheme.Text
+sTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, sTit)
+local sRow = Instance.new("Frame", sCard)
+sRow.Size = UDim2.new(1, -28, 0, 30)
+sRow.Position = UDim2.new(0, 14, 0, 36)
+sRow.BackgroundTransparency = 1
+local predBtn = Instance.new("TextButton", sRow)
+predBtn.Size = UDim2.new(0.48, 0, 1, 0)
+predBtn.BackgroundColor3 = MH.NEON.Pink
+predBtn.Text = "Predict (Куда бежит)"
+predBtn.Font = Enum.Font.GothamBold
+predBtn.TextSize = 11.5
+predBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(predBtn, 8)
+local aftBtn = Instance.new("TextButton", sRow)
+aftBtn.Size = UDim2.new(0.48, 0, 1, 0)
+aftBtn.Position = UDim2.new(0.52, 0, 0, 0)
+aftBtn.BackgroundColor3 = Color3.fromRGB(14, 13, 24)
+aftBtn.BackgroundTransparency = 0.35
+aftBtn.Text = "Afterimage (Где был ДО)"
+aftBtn.Font = Enum.Font.GothamBold
+aftBtn.TextSize = 11.5
+aftBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(aftBtn, 8)
+predBtn.MouseButton1Click:Connect(function()
+MH.sense.Mode = "Predict"
+predBtn.BackgroundColor3 = MH.NEON.Pink
+predBtn.BackgroundTransparency = 0.1
+aftBtn.BackgroundColor3 = Color3.fromRGB(14, 13, 24)
+aftBtn.BackgroundTransparency = 0.35
+MH.toast("Spider-Sense", "Mode: Predict (Вперёд)", MH.NEON.Pink)
+end)
+aftBtn.MouseButton1Click:Connect(function()
+MH.sense.Mode = "Afterimage"
+aftBtn.BackgroundColor3 = MH.NEON.Purple
+aftBtn.BackgroundTransparency = 0.1
+predBtn.BackgroundColor3 = Color3.fromRGB(14, 13, 24)
+predBtn.BackgroundTransparency = 0.35
+MH.toast("Spider-Sense", "Mode: Afterimage (След ДО)", MH.NEON.Purple)
+end)
+MH.slider(rp, "Spider-Sense Radius", 50, 1500, 450, "m", function(v) MH.sense.Radius = v end)
+task.spawn(function()
+while MH.overlayGui.Parent do
+task.wait(0.65)
+if MH.sense.On then
+local myRoot = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+for _, plr in ipairs(MH.Players:GetPlayers()) do
+if plr ~= MH.player and plr.Character then
+local root = plr.Character:FindFirstChild("HumanoidRootPart")
+local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+if root and hum and hum.Health > 0 then
+local dM = myRoot and ((myRoot.Position - root.Position).Magnitude / 3.57) or 0
+if dM <= MH.sense.Radius then
+local vel = root.AssemblyLinearVelocity
+if MH.sense.Mode == "Predict" then
+if Vector3.new(vel.X, 0, vel.Z).Magnitude > 3 then
+local pCF = CFrame.new(root.Position + vel * 0.48) * (root.CFrame - root.CFrame.Position)
+MH.spawnGhost(plr.Character, pCF, MH.NEON.Pink, MH.NEON.SoftBlue, 0.75)
+end
+else
+MH.spawnGhost(plr.Character, root.CFrame, MH.NEON.Purple, MH.NEON.Pink, 1.15)
+end
+end
+end
+end
+end
+end
+end
+end)
+MH.header(rp, "Combat Effects & Character FX")
+MH.fx = {HM = false, Snd = false, Dmg = false, Dissolve = false, Trail = false}
+MH.hitSnd = Instance.new("Sound", MH.SoundService)
+MH.hitSnd.SoundId = "rbxassetid://4817809188"
+MH.hitSnd.Volume = 0.7
+MH.hmBox = Instance.new("Frame", MH.overlayGui)
+MH.hmBox.Size = UDim2.new(0, 26, 0, 26)
+MH.hmBox.Position = UDim2.new(0.5, 0, 0.5, 0)
+MH.hmBox.AnchorPoint = Vector2.new(0.5, 0.5)
+MH.hmBox.BackgroundTransparency = 1
+MH.hmBox.Visible = false
+MH.hmLines = {}
+for i, r in ipairs({45, -45}) do
+local b = Instance.new("Frame", MH.hmBox)
+b.Size = UDim2.new(0, 2, 0, 20)
+b.Position = UDim2.new(0.5, 0, 0.5, 0)
+b.AnchorPoint = Vector2.new(0.5, 0.5)
+b.Rotation = r
+b.BackgroundColor3 = MH.NEON.Pink
+b.BorderSizePixel = 0
+MH.hmLines[i] = b
+end
+function MH.hookCombat(m)
+if not m or not m:IsA("Model") or m == MH.player.Character or m:GetAttribute("MH_CombatHook") then return end
+local hum = m:FindFirstChildOfClass("Humanoid")
+if not hum then return end
+m:SetAttribute("MH_CombatHook", true)
+local prev = hum.Health
+hum.HealthChanged:Connect(function(hp)
+local diff = prev - hp
+prev = hp
+if diff <= 0.5 then return end
+local myRoot = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+local tRoot = m:FindFirstChild("HumanoidRootPart") or m.PrimaryPart
+if myRoot and tRoot and (myRoot.Position - tRoot.Position).Magnitude <= 180 then
+local killed = (hp <= 0)
+if MH.fx.Snd then MH.SoundService:PlayLocalSound(MH.hitSnd) end
+if MH.fx.HM then
+MH.hmBox.Visible = true
+for _, b in ipairs(MH.hmLines) do
+b.BackgroundColor3 = killed and MH.NEON.Crimson or MH.NEON.Pink
+b.BackgroundTransparency = 0
+MH.TweenService:Create(b, TweenInfo.new(0.22), {BackgroundTransparency = 1}):Play()
+end
+end
+if MH.fx.Dmg then
+local sp, onScr = MH.Camera:WorldToViewportPoint(tRoot.Position + Vector3.new(0, 2.5, 0))
+if onScr then
+local dLbl = Instance.new("TextLabel", MH.overlayGui)
+dLbl.Size = UDim2.new(0, 110, 0, 26)
+dLbl.Position = UDim2.new(0, sp.X, 0, sp.Y)
+dLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+dLbl.BackgroundTransparency = 1
+dLbl.Text = killed and string.format("-%d KILL!", math.ceil(diff)) or string.format("-%d", math.ceil(diff))
+dLbl.Font = Enum.Font.GothamBlack
+dLbl.TextSize = killed and 18 or 15
+dLbl.TextColor3 = killed and MH.NEON.Crimson or MH.NEON.Pink
+MH.TweenService:Create(dLbl, TweenInfo.new(0.6), {Position = UDim2.new(0, sp.X, 0, sp.Y - 40), TextTransparency = 1}):Play()
+task.delay(0.65, function() if dLbl then dLbl:Destroy() end end)
+end
+end
+if killed and MH.fx.Dissolve then
+for _, p in ipairs(m:GetDescendants()) do
+if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+p.Anchored = true
+p.CanCollide = false
+p.Material = Enum.Material.Neon
+MH.TweenService:Create(p, TweenInfo.new(0.55), {Color = MH.NEON.Pink, Transparency = 1}):Play()
+end
 end
 end
 end
 end)
 end
--- ============================================================================
--- 6. RANDOM, MISC, SETTINGS + ЗАПУСК ПОСЛЕ ИНТРО
--- ============================================================================
-do
-local randomPage = pagesByName["Random"]
-local miscPage = pagesByName["Misc"]
-local settingsPage = pagesByName["Settings"]
-createSectionHeader(randomPage, "Character Effects")
-local neonTrailEnabled = false
-local function applyCharacterTrail(char)
+for _, o in ipairs(MH.Workspace:GetDescendants()) do if o:IsA("Model") and o:FindFirstChildOfClass("Humanoid") then MH.hookCombat(o) end end
+MH.Workspace.DescendantAdded:Connect(function(o) if o:IsA("Humanoid") and o.Parent then MH.hookCombat(o.Parent) end end)
+function MH.updTrail(char)
 if not char then return end
 local root = char:WaitForChild("HumanoidRootPart", 5)
 if not root then return end
 local old = root:FindFirstChild("MeowNeonTrail")
 if old then old:Destroy() end
-if not neonTrailEnabled then return end
+if not MH.fx.Trail then return end
 local a0 = Instance.new("Attachment", root) a0.Position = Vector3.new(0, 1.2, 0)
 local a1 = Instance.new("Attachment", root) a1.Position = Vector3.new(0, -1.2, 0)
-local trail = Instance.new("Trail", root)
-trail.Name = "MeowNeonTrail"
-trail.Attachment0 = a0
-trail.Attachment1 = a1
-trail.Lifetime = 0.45
-trail.Color = ColorSequence.new(NEON.Pink, NEON.Purple)
+local tr = Instance.new("Trail", root)
+tr.Name = "MeowNeonTrail"
+tr.Attachment0 = a0
+tr.Attachment1 = a1
+tr.Lifetime = 0.45
+tr.Color = ColorSequence.new(MH.NEON.Pink, MH.NEON.Purple)
 end
-player.CharacterAdded:Connect(function(char) task.wait(0.2) applyCharacterTrail(char) end)
-createToggle(randomPage, "Character Neon Trail", false, function(s) neonTrailEnabled = s applyCharacterTrail(player.Character) end, "neonTrailEnabled")
-createSectionHeader(miscPage, "General Utilities")
-local antiAfkEnabled = true
-player.Idled:Connect(function()
-if antiAfkEnabled then pcall(function() VirtualUser:CaptureController() VirtualUser:ClickButton2(Vector2.new()) end) end
+MH.player.CharacterAdded:Connect(function(c) task.wait(0.2) MH.updTrail(c) end)
+MH.toggle(rp, "Neon Hitmarker", false, function(s) MH.fx.HM = s end)
+MH.toggle(rp, "Hit Sound Effect", false, function(s) MH.fx.Snd = s end)
+MH.toggle(rp, "Floating Damage Counter", false, function(s) MH.fx.Dmg = s end)
+MH.toggle(rp, "Enemy Kill Neon Dissolve", false, function(s) MH.fx.Dissolve = s end)
+MH.toggle(rp, "Character Neon Trail", false, function(s) MH.fx.Trail = s MH.updTrail(MH.player.Character) end)
+-- ============================================================================
+-- 7. MISC PAGE: CAMERA FOV (30-160), ZOOM (Z), FREE CAMERA, ANTI-AFK
+-- ============================================================================
+local miscP = MH.pages["Misc"]
+MH.header(miscP, "Camera FOV, Zoom & FreeCam")
+MH.cam = {FovOn = false, Fov = 70, ZoomOn = false, Zooming = false, FcOn = false, FcSpd = 65, FcPos = Vector3.zero, FcRot = Vector2.zero, FcConn = nil, FcMouse = nil, Anch = false}
+MH.toggle(miscP, "Custom Camera FOV", false, function(s) MH.cam.FovOn = s if not MH.cam.Zooming then MH.Camera.FieldOfView = s and MH.cam.Fov or 70 end end, "fovOn")
+MH.slider(miscP, "Camera FOV", 30, 160, 70, "°", function(v) MH.cam.Fov = v if MH.cam.FovOn and not MH.cam.Zooming then MH.Camera.FieldOfView = v end end, "fovVal")
+MH.toggle(miscP, "Binocular Zoom (Hold Z)", false, function(s)
+MH.cam.ZoomOn = s
+if not s and MH.cam.Zooming then MH.cam.Zooming = false MH.TweenService:Create(MH.Camera, TweenInfo.new(0.25), {FieldOfView = MH.cam.FovOn and MH.cam.Fov or 70}):Play() end
 end)
-createToggle(miscPage, "Anti-AFK Protection", true, function(s) antiAfkEnabled = s end, "antiAfkEnabled")
-createSectionHeader(settingsPage, "Interface & Config System")
-createSlider(settingsPage, "HUD Opacity", 30, 100, 96, "%", function(val) currentOpacity = val / 100 applyVisualSettings() end, "hudOpacity")
-createSlider(settingsPage, "HUD Scale", 75, 125, 100, "%", function(val) currentScale = val / 100 TweenService:Create(uiScale, TWEEN_FAST, {Scale = currentScale}):Play() end, "hudScale")
-local themeCard = Instance.new("Frame", settingsPage)
-themeCard.Size = UDim2.new(1, 0, 0, 74)
-themeCard.BackgroundColor3 = currentTheme.Panel
-themeCard.BackgroundTransparency = 0.35
-addCorner(themeCard, 12)
-table.insert(panelElements, themeCard)
-local themeTitle = Instance.new("TextLabel", themeCard)
-themeTitle.Size = UDim2.new(1, -28, 0, 22)
-themeTitle.Position = UDim2.new(0, 14, 0, 8)
-themeTitle.BackgroundTransparency = 1
-themeTitle.Text = "Theme"
-themeTitle.Font = Enum.Font.GothamSemibold
-themeTitle.TextSize = 13
-themeTitle.TextColor3 = currentTheme.Text
-themeTitle.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, themeTitle)
-local themeHolder = Instance.new("Frame", themeCard)
-themeHolder.Size = UDim2.new(1, -28, 0, 30)
-themeHolder.Position = UDim2.new(0, 14, 0, 36)
-themeHolder.BackgroundTransparency = 1
-local themeLayout = Instance.new("UIListLayout", themeHolder)
-themeLayout.FillDirection = Enum.FillDirection.Horizontal
-themeLayout.Padding = UDim.new(0, 6)
-for idx, theme in ipairs(THEMES) do
-local tBtn = Instance.new("TextButton", themeHolder)
-tBtn.Size = UDim2.new(0, 68, 1, 0)
-tBtn.BackgroundColor3 = theme.Panel
-tBtn.Text = theme.Name
-tBtn.Font = Enum.Font.GothamSemibold
-tBtn.TextSize = 12
-tBtn.TextColor3 = theme.Text
-addCorner(tBtn, 8)
-tBtn.MouseButton1Click:Connect(function() currentTheme = theme configState["themeIdx"] = idx applyVisualSettings() end)
+MH.UserInputService.InputBegan:Connect(function(inp, gp)
+if not gp and MH.cam.ZoomOn and inp.KeyCode == Enum.KeyCode.Z then
+MH.cam.Zooming = true
+MH.TweenService:Create(MH.Camera, TweenInfo.new(0.22), {FieldOfView = 18}):Play()
 end
-configGetters["themeIdx"] = function() return configState["themeIdx"] or 1 end
-configSetters["themeIdx"] = function(idx) if THEMES[idx] then currentTheme = THEMES[idx] applyVisualSettings() end end
-local CONFIG_FILE = "MeowHub_Config.json"
-local memoryFallbackConfig = nil
-local cfgCard = Instance.new("Frame", settingsPage)
+end)
+MH.UserInputService.InputEnded:Connect(function(inp)
+if MH.cam.Zooming and inp.KeyCode == Enum.KeyCode.Z then
+MH.cam.Zooming = false
+MH.TweenService:Create(MH.Camera, TweenInfo.new(0.25), {FieldOfView = MH.cam.FovOn and MH.cam.Fov or 70}):Play()
+end
+end)
+function MH.stopFC()
+if MH.cam.FcConn then MH.cam.FcConn:Disconnect() MH.cam.FcConn = nil end
+if MH.cam.FcMouse then MH.cam.FcMouse:Disconnect() MH.cam.FcMouse = nil end
+MH.UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+local root = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+if root then root.Anchored = MH.cam.Anch end
+MH.Camera.CameraType = Enum.CameraType.Custom
+end
+function MH.startFC()
+MH.stopFC()
+local root = MH.player.Character and MH.player.Character:FindFirstChild("HumanoidRootPart")
+if root then MH.cam.Anch = root.Anchored root.Anchored = true end
+MH.cam.FcPos = MH.Camera.CFrame.Position
+local rx, ry, _ = MH.Camera.CFrame:ToEulerAnglesYXZ()
+MH.cam.FcRot = Vector2.new(rx, ry)
+MH.Camera.CameraType = Enum.CameraType.Scriptable
+MH.cam.FcMouse = MH.UserInputService.InputChanged:Connect(function(inp)
+if not MH.cam.FcOn then return end
+if inp.UserInputType == Enum.UserInputType.MouseMovement and MH.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+MH.UserInputService.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+MH.cam.FcRot = Vector2.new(math.clamp(MH.cam.FcRot.X - inp.Delta.Y * 0.004, -1.52, 1.52), MH.cam.FcRot.Y - inp.Delta.X * 0.004)
+elseif not MH.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+MH.UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+end
+end)
+MH.cam.FcConn = MH.RunService.RenderStepped:Connect(function(dt)
+if not MH.cam.FcOn then return end
+local rCF = CFrame.fromEulerAnglesYXZ(MH.cam.FcRot.X, MH.cam.FcRot.Y, 0)
+local mv = Vector3.zero
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.W) then mv += rCF.LookVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.S) then mv -= rCF.LookVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.A) then mv -= rCF.RightVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.D) then mv += rCF.RightVector end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.Space) or MH.UserInputService:IsKeyDown(Enum.KeyCode.E) then mv += Vector3.new(0, 1, 0) end
+if MH.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or MH.UserInputService:IsKeyDown(Enum.KeyCode.Q) then mv -= Vector3.new(0, 1, 0) end
+if mv.Magnitude > 0 then mv = mv.Unit end
+MH.cam.FcPos += mv * (MH.cam.FcSpd * (MH.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and 2.5 or 1) * dt)
+MH.Camera.CFrame = CFrame.new(MH.cam.FcPos) * rCF
+end)
+end
+MH.toggle(miscP, "Free Camera (RMB + WASD)", false, function(s) MH.cam.FcOn = s if s then MH.startFC() else MH.stopFC() end end)
+MH.slider(miscP, "Free Camera Speed", 10, 400, 65, "", function(v) MH.cam.FcSpd = v end)
+MH.RunService.RenderStepped:Connect(function()
+if MH.cam.FovOn and not MH.cam.Zooming and MH.Camera then MH.Camera.FieldOfView = MH.cam.Fov end
+end)
+MH.antiAfk = true
+MH.player.Idled:Connect(function()
+if MH.antiAfk then pcall(function() MH.VirtualUser:CaptureController() MH.VirtualUser:ClickButton2(Vector2.new()) end) end
+end)
+MH.toggle(miscP, "Anti-AFK Protection", true, function(s) MH.antiAfk = s end, "antiAfk")
+-- ============================================================================
+-- 8. SETTINGS PAGE: WATERMARK, TOASTS, OPACITY, SCALE, THEMES, CONFIG MANAGER
+-- ============================================================================
+local sp = MH.pages["Settings"]
+MH.header(sp, "HUD Overlays & Notifications")
+MH.toggle(sp, "Live Watermark (FPS & Ping)", true, function(s) MH.wm.Visible = s end, "wmOn", true)
+MH.toggle(sp, "Meow Toast Notifications", true, function(s) MH.toastsOn = s end, "toastOn", true)
+MH.header(sp, "Interface & Config System")
+MH.slider(sp, "HUD Opacity", 30, 100, 96, "%", function(v) MH.currentOpacity = v / 100 MH.applyTheme() end, "hudOp")
+MH.slider(sp, "HUD Scale", 75, 125, 100, "%", function(v) MH.currentScale = v / 100 MH.TweenService:Create(MH.uiScale, MH.TWEEN_FAST, {Scale = MH.currentScale}):Play() end, "hudSc")
+local thCard = Instance.new("Frame", sp)
+thCard.Size = UDim2.new(1, 0, 0, 74)
+thCard.BackgroundColor3 = MH.currentTheme.Panel
+thCard.BackgroundTransparency = 0.35
+MH.corner(thCard, 12)
+table.insert(MH.panelEls, thCard)
+local thTit = Instance.new("TextLabel", thCard)
+thTit.Size = UDim2.new(1, -28, 0, 22)
+thTit.Position = UDim2.new(0, 14, 0, 8)
+thTit.BackgroundTransparency = 1
+thTit.Text = "Theme"
+thTit.Font = Enum.Font.GothamSemibold
+thTit.TextSize = 13
+thTit.TextColor3 = MH.currentTheme.Text
+thTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, thTit)
+local thHold = Instance.new("Frame", thCard)
+thHold.Size = UDim2.new(1, -28, 0, 30)
+thHold.Position = UDim2.new(0, 14, 0, 36)
+thHold.BackgroundTransparency = 1
+local thLay = Instance.new("UIListLayout", thHold)
+thLay.FillDirection = Enum.FillDirection.Horizontal
+thLay.Padding = UDim.new(0, 6)
+for idx, th in ipairs(MH.THEMES) do
+local b = Instance.new("TextButton", thHold)
+b.Size = UDim2.new(0, 68, 1, 0)
+b.BackgroundColor3 = th.Panel
+b.Text = th.Name
+b.Font = Enum.Font.GothamSemibold
+b.TextSize = 12
+b.TextColor3 = th.Text
+MH.corner(b, 8)
+b.MouseButton1Click:Connect(function() MH.currentTheme = th MH.cfgState["thIdx"] = idx MH.applyTheme() end)
+end
+MH.cfgGet["thIdx"] = function() return MH.cfgState["thIdx"] or 1 end
+MH.cfgSet["thIdx"] = function(idx) if MH.THEMES[idx] then MH.currentTheme = MH.THEMES[idx] MH.applyTheme() end end
+local cfgCard = Instance.new("Frame", sp)
 cfgCard.Size = UDim2.new(1, 0, 0, 84)
-cfgCard.BackgroundColor3 = currentTheme.Panel
+cfgCard.BackgroundColor3 = MH.currentTheme.Panel
 cfgCard.BackgroundTransparency = 0.35
-addCorner(cfgCard, 12)
-table.insert(panelElements, cfgCard)
-local cfgTitle = Instance.new("TextLabel", cfgCard)
-cfgTitle.Size = UDim2.new(0.55, 0, 0, 22)
-cfgTitle.Position = UDim2.new(0, 14, 0, 8)
-cfgTitle.BackgroundTransparency = 1
-cfgTitle.Text = "Config Manager"
-cfgTitle.Font = Enum.Font.GothamSemibold
-cfgTitle.TextSize = 13
-cfgTitle.TextColor3 = currentTheme.Text
-cfgTitle.TextXAlignment = Enum.TextXAlignment.Left
-table.insert(textElements, cfgTitle)
-local cfgStatusLbl = Instance.new("TextLabel", cfgCard)
-cfgStatusLbl.Size = UDim2.new(0.4, 0, 0, 22)
-cfgStatusLbl.Position = UDim2.new(0.58, -14, 0, 8)
-cfgStatusLbl.BackgroundTransparency = 1
-cfgStatusLbl.Text = "Ready"
-cfgStatusLbl.Font = Enum.Font.GothamBold
-cfgStatusLbl.TextSize = 11.5
-cfgStatusLbl.TextColor3 = NEON.SoftBlue
-cfgStatusLbl.TextXAlignment = Enum.TextXAlignment.Right
-local cfgBtnRow = Instance.new("Frame", cfgCard)
-cfgBtnRow.Size = UDim2.new(1, -28, 0, 34)
-cfgBtnRow.Position = UDim2.new(0, 14, 0, 38)
-cfgBtnRow.BackgroundTransparency = 1
-local saveCfgBtn = Instance.new("TextButton", cfgBtnRow)
-saveCfgBtn.Size = UDim2.new(0.48, 0, 1, 0)
-saveCfgBtn.BackgroundColor3 = NEON.Purple
-saveCfgBtn.Text = "Save Config"
-saveCfgBtn.Font = Enum.Font.GothamBold
-saveCfgBtn.TextSize = 12.5
-saveCfgBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-addCorner(saveCfgBtn, 9)
-local loadCfgBtn = Instance.new("TextButton", cfgBtnRow)
-loadCfgBtn.Size = UDim2.new(0.48, 0, 1, 0)
-loadCfgBtn.Position = UDim2.new(0.52, 0, 0, 0)
-loadCfgBtn.BackgroundColor3 = NEON.Pink
-loadCfgBtn.Text = "Load Config"
-loadCfgBtn.Font = Enum.Font.GothamBold
-loadCfgBtn.TextSize = 12.5
-loadCfgBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-addCorner(loadCfgBtn, 9)
-local function saveCurrentConfig()
-local payload = {}
-for key, getter in pairs(configGetters) do payload[key] = getter() end
-local encoded = HttpService:JSONEncode(payload)
-memoryFallbackConfig = encoded
-if writefile then pcall(function() writefile(CONFIG_FILE, encoded) end) end
-cfgStatusLbl.Text = "Config Saved!"
-cfgStatusLbl.TextColor3 = NEON.Mint
+MH.corner(cfgCard, 12)
+table.insert(MH.panelEls, cfgCard)
+local cfgTit = Instance.new("TextLabel", cfgCard)
+cfgTit.Size = UDim2.new(0.55, 0, 0, 22)
+cfgTit.Position = UDim2.new(0, 14, 0, 8)
+cfgTit.BackgroundTransparency = 1
+cfgTit.Text = "Config Manager"
+cfgTit.Font = Enum.Font.GothamSemibold
+cfgTit.TextSize = 13
+cfgTit.TextColor3 = MH.currentTheme.Text
+cfgTit.TextXAlignment = Enum.TextXAlignment.Left
+table.insert(MH.textEls, cfgTit)
+local cfgSt = Instance.new("TextLabel", cfgCard)
+cfgSt.Size = UDim2.new(0.4, 0, 0, 22)
+cfgSt.Position = UDim2.new(0.58, -14, 0, 8)
+cfgSt.BackgroundTransparency = 1
+cfgSt.Text = "Ready"
+cfgSt.Font = Enum.Font.GothamBold
+cfgSt.TextSize = 11.5
+cfgSt.TextColor3 = MH.NEON.SoftBlue
+cfgSt.TextXAlignment = Enum.TextXAlignment.Right
+local cfgRow = Instance.new("Frame", cfgCard)
+cfgRow.Size = UDim2.new(1, -28, 0, 34)
+cfgRow.Position = UDim2.new(0, 14, 0, 38)
+cfgRow.BackgroundTransparency = 1
+local saveBtn = Instance.new("TextButton", cfgRow)
+saveBtn.Size = UDim2.new(0.48, 0, 1, 0)
+saveBtn.BackgroundColor3 = MH.NEON.Purple
+saveBtn.Text = "Save Config"
+saveBtn.Font = Enum.Font.GothamBold
+saveBtn.TextSize = 12.5
+saveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(saveBtn, 9)
+local loadBtn = Instance.new("TextButton", cfgRow)
+loadBtn.Size = UDim2.new(0.48, 0, 1, 0)
+loadBtn.Position = UDim2.new(0.52, 0, 0, 0)
+loadBtn.BackgroundColor3 = MH.NEON.Pink
+loadBtn.Text = "Load Config"
+loadBtn.Font = Enum.Font.GothamBold
+loadBtn.TextSize = 12.5
+loadBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MH.corner(loadBtn, 9)
+MH.memCfg = nil
+function MH.saveCfg()
+local data = {}
+for k, fn in pairs(MH.cfgGet) do data[k] = fn() end
+local enc = MH.HttpService:JSONEncode(data)
+MH.memCfg = enc
+if writefile then pcall(function() writefile("MeowHub_Config.json", enc) end) end
+cfgSt.Text = "Config Saved!"
+cfgSt.TextColor3 = MH.NEON.Mint
+MH.toast("Config Manager", "Settings saved!", MH.NEON.Mint)
 end
-local function loadSavedConfig()
+function MH.loadCfg()
 local raw = nil
 if isfile and readfile then
-local ok, exists = pcall(function() return isfile(CONFIG_FILE) end)
-if ok and exists then
-local okRead, data = pcall(function() return readfile(CONFIG_FILE) end)
-if okRead then raw = data end
+local ok, ex = pcall(function() return isfile("MeowHub_Config.json") end)
+if ok and ex then local okR, d = pcall(function() return readfile("MeowHub_Config.json") end) if okR then raw = d end end
+end
+raw = raw or MH.memCfg
+if not raw then cfgSt.Text = "No Config Found" cfgSt.TextColor3 = MH.NEON.Crimson return end
+local okD, dec = pcall(function() return MH.HttpService:JSONDecode(raw) end)
+if okD and type(dec) == "table" then
+for k, v in pairs(dec) do local s = MH.cfgSet[k] if s then s(v) end end
+cfgSt.Text = "Config Loaded!"
+cfgSt.TextColor3 = MH.NEON.Pink
+MH.toast("Config Manager", "Settings loaded!", MH.NEON.Pink)
 end
 end
-raw = raw or memoryFallbackConfig
-if not raw then
-cfgStatusLbl.Text = "No Config Found"
-cfgStatusLbl.TextColor3 = NEON.Crimson
-return
-end
-local okDec, decoded = pcall(function() return HttpService:JSONDecode(raw) end)
-if okDec and type(decoded) == "table" then
-for key, val in pairs(decoded) do
-local setter = configSetters[key]
-if setter then setter(val) end
-end
-cfgStatusLbl.Text = "Config Loaded!"
-cfgStatusLbl.TextColor3 = NEON.Pink
-end
-end
-saveCfgBtn.MouseButton1Click:Connect(saveCurrentConfig)
-loadCfgBtn.MouseButton1Click:Connect(loadSavedConfig)
-UserInputService.InputBegan:Connect(function(input, gp)
-if not gp and input.KeyCode == Enum.KeyCode.Insert then
-mainFrame.Visible = not mainFrame.Visible
+saveBtn.MouseButton1Click:Connect(MH.saveCfg)
+loadBtn.MouseButton1Click:Connect(MH.loadCfg)
+MH.UserInputService.InputBegan:Connect(function(inp, gp)
+if not gp and inp.KeyCode == Enum.KeyCode.Insert then
+MH.mainFrame.Visible = not MH.mainFrame.Visible
 end
 end)
-switchTab(1)
-playIntroAnimation(function()
-pcall(loadSavedConfig)
-mainFrame.Visible = true
-uiScale.Scale = 0.85
-TweenService:Create(uiScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-Scale = currentScale
+MH.switchTab(1)
+MH.playIntro(function()
+pcall(MH.loadCfg)
+MH.mainFrame.Visible = true
+MH.uiScale.Scale = 0.85
+MH.TweenService:Create(MH.uiScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+Scale = MH.currentScale
 }):Play()
+MH.toast("MeowHub", "Successfully loaded! [INSERT] to toggle", MH.NEON.Pink)
 end)
-end
