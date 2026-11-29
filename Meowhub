@@ -760,6 +760,7 @@ end
 -- MEOW HUB • БЛОК 2 ИЗ 3 (ВКЛАДКА MAIN: AIMLOCK + FRUIT TRACKER + ВКЛАДКА PLAYER)
 -- ============================================================================
 local mainPage = MH.pagesByName["Main"]
+do
 local playerPage = MH.pagesByName["Player"]
 
 -- ============================================================================
