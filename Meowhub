@@ -2581,3 +2581,4 @@ MH.playIntroAnimation(function()
 		Scale = MH.currentScale
 	}):Play()
 end)
+end
